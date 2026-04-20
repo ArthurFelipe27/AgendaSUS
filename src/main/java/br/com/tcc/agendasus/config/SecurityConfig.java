@@ -32,49 +32,57 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                // Endpoints Públicos
-                .requestMatchers(HttpMethod.POST, "/api/login").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/usuarios").permitAll()
-                .requestMatchers("/api/public/**").permitAll()
-                // Conteúdo Público
-                .requestMatchers(HttpMethod.GET, "/api/conteudo/publico/**").permitAll()
-                // Favicon.svg à lista de permissões públicas
-                .requestMatchers("/", "/*.html", "/favicon.svg", "/css/**", "/js/**").permitAll()
-                // Endpoints de Admin (Diretor)
-                .requestMatchers(HttpMethod.GET, "/api/usuarios").hasRole("DIRETOR")
-                .requestMatchers(HttpMethod.DELETE, "/api/usuarios/{id:\\d+}").hasRole("DIRETOR")
-                .requestMatchers(HttpMethod.POST, "/api/medicos").hasRole("DIRETOR")
-                .requestMatchers(HttpMethod.PUT, "/api/medicos/{id:\\d+}").hasRole("DIRETOR")
-                .requestMatchers(HttpMethod.POST, "/api/unidades-saude").hasRole("DIRETOR")
-                .requestMatchers(HttpMethod.GET, "/api/agendamentos/todos").hasRole("DIRETOR")
-                .requestMatchers(HttpMethod.GET, "/api/conteudo/admin/todos").hasRole("DIRETOR")
-                // Endpoints de Conteúdo para Médico e Diretor
-                .requestMatchers(HttpMethod.POST, "/api/conteudo/admin").hasAnyRole("MEDICO", "DIRETOR")
-                .requestMatchers(HttpMethod.GET, "/api/conteudo/meus").hasRole("MEDICO")
-                .requestMatchers(HttpMethod.GET, "/api/conteudo/admin/{id:\\d+}").authenticated()
-                .requestMatchers(HttpMethod.PUT, "/api/conteudo/admin/{id:\\d+}").authenticated()
-                .requestMatchers(HttpMethod.DELETE, "/api/conteudo/admin/{id:\\d+}").authenticated()
-                // Endpoints de Médico
-                .requestMatchers(HttpMethod.PUT, "/api/medicos/horarios").hasRole("MEDICO")
-                .requestMatchers(HttpMethod.POST, "/api/agendamentos/{id:\\d+}/finalizar").hasRole("MEDICO")
-                .requestMatchers(HttpMethod.PUT, "/api/agendamentos/{id:\\d+}/status").hasRole("MEDICO")
-                .requestMatchers(HttpMethod.PUT, "/api/exames/{id:\\d+}/resultado").hasRole("MEDICO")
-                // Endpoints de Paciente
-                .requestMatchers(HttpMethod.POST, "/api/agendamentos").hasRole("PACIENTE")
-                .requestMatchers(HttpMethod.PUT, "/api/agendamentos/{id:\\d+}/cancelar").hasRole("PACIENTE")
-                // Endpoints para múltiplos perfis (Médico E Diretor)
-                .requestMatchers(HttpMethod.GET, "/api/agendamentos/{id:\\d+}/prontuario").hasAnyRole("MEDICO", "DIRETOR")
-                // Endpoints para QUALQUER usuário autenticado
-                .requestMatchers("/api/usuarios/me").authenticated()
-                .requestMatchers(HttpMethod.PUT, "/api/usuarios/{id:\\d+}").authenticated()
-                .requestMatchers(HttpMethod.GET, "/api/medicos/**").authenticated()
-                .requestMatchers(HttpMethod.GET, "/api/unidades-saude").authenticated()
-                .requestMatchers("/api/agendamentos/meus").authenticated()
-                .requestMatchers("/api/prescricoes/**").authenticated()
-                .requestMatchers("/api/atestados/**").authenticated()
-                .requestMatchers("/api/exames/**").authenticated()
-                // Todas as outras requisições devem ser autenticadas
-                .anyRequest().authenticated()
+                        // --- Ficheiros Estáticos e Telas do Frontend Público ---
+                        .requestMatchers("/", "/*.html", "/css/**", "/js/**", "/favicon.svg", "/assets/**").permitAll()
+                        
+                        // --- Endpoints da API Pública (Portal de Notícias e Auth) ---
+                        .requestMatchers("/api/public/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/usuarios").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/conteudo/publico/**").permitAll()
+                        
+                        // --- Endpoints de Admin (Diretor) ---
+                        .requestMatchers(HttpMethod.GET, "/api/usuarios").hasRole("DIRETOR")
+                        .requestMatchers(HttpMethod.DELETE, "/api/usuarios/{id:\\d+}").hasRole("DIRETOR")
+                        .requestMatchers(HttpMethod.POST, "/api/medicos").hasRole("DIRETOR")
+                        .requestMatchers(HttpMethod.PUT, "/api/medicos/{id:\\d+}").hasRole("DIRETOR")
+                        .requestMatchers(HttpMethod.POST, "/api/unidades-saude").hasRole("DIRETOR")
+                        .requestMatchers(HttpMethod.GET, "/api/agendamentos/todos").hasRole("DIRETOR")
+                        .requestMatchers(HttpMethod.GET, "/api/conteudo/admin/todos").hasRole("DIRETOR")
+                        
+                        // --- Endpoints de Conteúdo para Médico e Diretor ---
+                        .requestMatchers(HttpMethod.POST, "/api/conteudo/admin").hasAnyRole("MEDICO", "DIRETOR")
+                        .requestMatchers(HttpMethod.GET, "/api/conteudo/meus").hasRole("MEDICO")
+                        .requestMatchers(HttpMethod.GET, "/api/conteudo/admin/{id:\\d+}").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/conteudo/admin/{id:\\d+}").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/api/conteudo/admin/{id:\\d+}").authenticated()
+                        
+                        // --- Endpoints de Médico ---
+                        .requestMatchers(HttpMethod.PUT, "/api/medicos/horarios").hasRole("MEDICO")
+                        .requestMatchers(HttpMethod.POST, "/api/agendamentos/{id:\\d+}/finalizar").hasRole("MEDICO")
+                        .requestMatchers(HttpMethod.PUT, "/api/agendamentos/{id:\\d+}/status").hasRole("MEDICO")
+                        .requestMatchers(HttpMethod.PUT, "/api/exames/{id:\\d+}/resultado").hasRole("MEDICO")
+                        
+                        // --- Endpoints de Paciente ---
+                        .requestMatchers(HttpMethod.POST, "/api/agendamentos").hasRole("PACIENTE")
+                        .requestMatchers(HttpMethod.PUT, "/api/agendamentos/{id:\\d+}/cancelar").hasRole("PACIENTE")
+                        
+                        // --- Endpoints para múltiplos perfis (Médico E Diretor) ---
+                        .requestMatchers(HttpMethod.GET, "/api/agendamentos/{id:\\d+}/prontuario").hasAnyRole("MEDICO", "DIRETOR")
+                        
+                        // --- Endpoints para QUALQUER utilizador autenticado ---
+                        .requestMatchers("/api/usuarios/me").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/usuarios/{id:\\d+}").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/medicos/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/unidades-saude").authenticated()
+                        .requestMatchers("/api/agendamentos/meus").authenticated()
+                        .requestMatchers("/api/prescricoes/**").authenticated()
+                        .requestMatchers("/api/atestados/**").authenticated()
+                        .requestMatchers("/api/exames/**").authenticated()
+                        
+                        // --- Todas as outras requisições devem ser autenticadas ---
+                        .anyRequest().authenticated()
                 )
                 .addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();

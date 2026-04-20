@@ -35,6 +35,17 @@ import jakarta.validation.constraints.Size;
 
 public class DTOs {
 
+
+        // DTO utilizado para enviar dados ao Portal Público (sem expor dados sensíveis do banco)
+    public record ConteudoPublicoDTO(
+        Long id,
+        String titulo,
+        String descricao,
+        String tipo,
+        java.time.LocalDateTime dataPublicacao,
+        String autor
+    ) {}
+    
     // Auth & User
     public record LoginDTO(@NotBlank
             @Email String email, @NotBlank String senha) {
