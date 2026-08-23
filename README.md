@@ -147,12 +147,25 @@ Próximos passos planejados:
 
 Portal Público (Notícias e Campanhas)
 
+<img width="1902" height="1079" alt="Tela_Publica_1" src="https://github.com/user-attachments/assets/6fbd5fb3-e316-4572-bcdd-7915d26c013a" />
+
+
+<img width="1905" height="1079" alt="Tela_Publica_2" src="https://github.com/user-attachments/assets/f8024092-ca80-487d-83b1-7317e8a1d56e" />
+
+
+<img width="1904" height="1079" alt="Tela_Publica_3" src="https://github.com/user-attachments/assets/f8ac5e1e-1d7d-45c2-a21b-ee3c58de4063" />
 
 Dashboard Médico 
 
+<img width="1918" height="1079" alt="Tela_Medico" src="https://github.com/user-attachments/assets/7a741911-3f0a-4fe5-851d-bb24de846507" />
+
 Dashboard Paciente 
 
+<img width="1904" height="1079" alt="Tela_Paciente" src="https://github.com/user-attachments/assets/8feaea62-6e7e-4f89-9615-9d08eb946de9" />
+
 Visão Administrativa do Diretor
+
+<img width="1919" height="1079" alt="Tela_Admin" src="https://github.com/user-attachments/assets/b9fb4e92-c022-446b-9e5e-2b799716cfa0" />
 
 ## Autor
 Arthur Felipe da Silva Matos
