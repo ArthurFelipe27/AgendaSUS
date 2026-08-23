@@ -31,3 +31,42 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Dependências e Build do Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Configurações de IDEs (IntelliJ, VS Code, Eclipse)
+.idea/
+*.iws
+*.iml
+*.classpath
+*.project
+*.settings/
+.vscode/
+.factorypath
+
+# Arquivos do Sistema Operacional
+.DS_Store
+Thumbs.db
+
+# Logs da Aplicação
+*.log
+logs/
+
+# Segredos e Variáveis de Ambiente (CRUCIAL)
+.env
+.env.*
+!.env.example
+
+# Arquivos de Banco de Dados Locais (se houver SQLite/H2 físico)
+*.db
+*.sqlite
