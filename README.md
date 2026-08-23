@@ -1,224 +1,167 @@
-# 🚀 AgendaSUS – Sistema de Agendamento de Consultas
+# AgendaSUS – Sistema de Agendamento de Consultas
 
 ![GitHub repo size](https://img.shields.io/github/repo-size/ArthurFelipe27/AgendaSUS?style=for-the-badge)
 ![GitHub language count](https://img.shields.io/github/languages/count/ArthurFelipe27/AgendaSUS?style=for-the-badge)
 ![GitHub last commit](https://img.shields.io/github/last-commit/ArthurFelipe27/AgendaSUS?style=for-the-badge)
 ![License](https://img.shields.io/github/license/ArthurFelipe27/AgendaSUS?style=for-the-badge)
 
-> **AgendaSUS** é um sistema **full-stack** de agendamento e gerenciamento de consultas online, simulando um ambiente do **Sistema Único de Saúde (SUS)**. Desenvolvido com **Java e Spring Boot** no backend e **HTML, CSS e JavaScript** no frontend, o sistema oferece múltiplos portais com níveis de acesso distintos.
+
+> O **AgendaSUS** é uma plataforma digital inovadora projetada para modernizar e otimizar o fluxo de atendimento e a comunicação no Sistema Único de Saúde (SUS). O sistema reduz filas de espera, centraliza históricos médicos e facilita a gestão administrativa, conectando pacientes, médicos e diretores de unidades de saúde em um ambiente seguro e integrado.
+
+**Acesso para Testes:** [https://agendasus.arthurfelipe.dev.br](https://agendasus.arthurfelipe.dev.br)
 
 ---
 
-## ✨ Funcionalidades Principais
+## Funcionalidades Principais
 
-O sistema é dividido em **três portais**, cada um com responsabilidades específicas:
-
-* 👤 **Portal do Paciente**  
-  Focado no agendamento de consultas, acompanhamento do histórico médico e acesso ao prontuário.
-
-* 🩺 **Portal do Médico**  
-  Gerenciamento da agenda, atendimentos, prontuários e criação de conteúdos informativos.
-
-* 📊 **Portal do Diretor (Admin)**  
-  Administração geral do sistema, unidades de saúde, usuários e moderação de conteúdo.
+* **Portal Público de Comunicação:** Página inicial dinâmica onde cidadãos podem visualizar notícias, campanhas de vacinação e artigos de saúde publicados e validados pelas unidades de saúde, sem necessidade de login.
+* **Prontuário Eletrônico Centralizado:** Médicos podem registrar e consultar o histórico completo do paciente, incluindo fichas médicas, exames, prescrições e atestados.
+* **Gestão de Agendamentos:** Fluxo completo de solicitação, confirmação e cancelamento de consultas, com visualização segmentada por perfil.
+* **Painel Administrativo (Diretores):** Cadastro e gestão de unidades de saúde, alocação de profissionais e moderação do conteúdo que será exibido no portal público.
+* **Autenticação Segura:** Sistema de login com segregação de perfis (Paciente, Médico, Diretor) e proteção de rotas via tokens JWT.
 
 ---
 
-## 🔐 Autenticação e Segurança
+## Melhorias Implementadas na Nova Versão
 
-* Login com **JWT (JSON Web Token)**
-* Controle de acesso por **roles** (PACIENTE, MEDICO, DIRETOR)
-* Rotas protegidas com **Spring Security**
-* Funcionalidade de **recuperação de senha** (simulada)
-* Tratamento global de exceções e validações
+Esta versão representa uma evolução significativa em relação à arquitetura original do projeto, trazendo maturidade técnica e recursos voltados para produção:
 
----
-
-## 👤 Portal do Paciente
-
-* Cadastro de novos pacientes
-* Dashboard com listagem e filtro de médicos (especialidade/unidade)
-* Agendamento em horários disponíveis
-* Visualização de consultas futuras e histórico
-* Cancelamento de agendamentos
-* Acesso ao prontuário pós-consulta (prescrições, atestados e exames)
-* Edição do próprio perfil
+1. **Criação do Portal Público:** Implementação de uma interface aberta (Landing Page) integrada a um novo fluxo de API (`PublicController`) que consome e exibe conteúdos validados pelo painel administrativo.
+2. **Refatoração do Banco de Dados:** Evolução da modelagem de dados para maior consistência. Informações sensíveis de identificação, como `CPF` e `CRM`, foram centralizadas na tabela principal de `usuario`, reforçando as restrições de integridade (`NOT NULL` e `UNIQUE`).
+3. **Infraestrutura em Contêineres:** Migração do ambiente de desenvolvimento local para uma arquitetura orquestrada via Docker e Docker Compose, garantindo padronização e facilidade de deploy.
+4. **Nginx como Reverse Proxy:** Inserção de uma camada de servidor web (Nginx) para servir a interface com alta performance e rotear as requisições da API de forma segura para o backend em Spring Boot.
+5. **Integração com Cloudflare Tunnels:** Configuração de túneis seguros para exposição da aplicação na internet com criptografia SSL, sem a necessidade de abertura de portas físicas no servidor de hospedagem.
 
 ---
 
-## 🩺 Portal do Médico
+## Arquitetura e Integrações
 
-* Dashboard com agenda diária
-* Histórico de atendimentos
-* Tela de atendimento com preenchimento de prontuário
-* Geração de prescrições, atestados e solicitação de exames
-* Gerenciamento da própria disponibilidade
-* Criação de artigos e notícias (sujeitos à aprovação)
+O sistema utiliza uma arquitetura **Monolítica** moderna, operando com uma API RESTful central que gerencia tanto as requisições autenticadas do sistema interno quanto as chamadas abertas do portal de notícias. 
 
----
+### Fluxo de Dados e Integração
+* **Frontend ↔ API:** A interface (HTML/CSS/Vanilla JS) utiliza a *Fetch API* para se comunicar com o backend de forma assíncrona.
+* **Nginx ↔ Spring Boot:** O tráfego entra pelo servidor Nginx, que entrega os arquivos estáticos e atua como *Reverse Proxy*, redirecionando chamadas para `/api/*` e `/auth/*` para o contêiner Java.
+* **API ↔ Banco de Dados:** A persistência é gerenciada pelo Hibernate (Spring Data JPA), comunicando-se com um banco de dados MySQL de forma transacional e segura.
 
-## 📊 Portal do Diretor (Admin)
-
-* Dashboard administrativo completo
-* Gerenciamento de Unidades de Saúde
-* Cadastro e associação de médicos às unidades
-* Ativação e desativação de usuários
-* Moderação de conteúdos criados por médicos
+### Regras de Negócio e Moderação (Página Pública)
+O fluxo de conteúdos demonstra a separação de responsabilidades na API:
+1. **Criação:** Um Diretor autenticado cadastra uma notícia através do painel. A requisição vai para o `ConteudoController` com o token JWT, sendo salva no banco de dados.
+2. **Status:** O conteúdo utiliza um `StatusConteudo` (`RASCUNHO`, `PUBLICADO`, `DESATIVADO`).
+3. **Consumo Público:** O visitante acessa a página inicial. O script `index.js` faz uma requisição para o `PublicController` (rota liberada no Spring Security), que filtra e retorna exclusivamente os conteúdos com status `PUBLICADO`.
 
 ---
 
-## 💻 Pré-requisitos
+## Tecnologias Utilizadas
 
-Antes de executar o projeto, certifique-se de ter:
+**Backend:**
+* Java (JDK 17+)
+* Spring Boot 3.x (Web, Data JPA, Security)
+* JWT (JSON Web Tokens) & BCrypt para segurança
+* Maven
 
-* ☕ **Java JDK 17 ou superior**
-* 🧰 **Maven**
-* 🐬 **MySQL** em execução local
-* 💻 Sistema operacional **Windows, Linux ou macOS**
+**Frontend:**
+* HTML5 & CSS3
+* JavaScript (Vanilla)
 
----
-
-## 🚀 Tecnologias Utilizadas
-
-### ☁️ Backend
-
-* ☕ **Java 17**
-* ⚙️ **Spring Boot 3**
-* 🔐 **Spring Security** — Autenticação JWT
-* 🗄️ **Spring Data JPA** — Persistência de dados
-* 🧰 **Maven** — Build e dependências
-
-### 🗃️ Banco de Dados
-
-* 🐬 **MySQL** — Banco principal de desenvolvimento
-* 🐘 **PostgreSQL** — Dependência incluída para produção
-
-### 🖥️ Frontend
-
-* 🧱 **HTML5**
-* 💅 **CSS3** — Estilização pura (sem frameworks)
-* ⚡ **JavaScript (ES6+)** — Vanilla JS e chamadas `fetch`
+**Infraestrutura & Banco de Dados:**
+* MySQL 8.0
+* Docker & Docker Compose
+* Nginx (Reverse Proxy)
+* Cloudflare Tunnels
 
 ---
 
-## ⚙️ Como Executar o Projeto
+## Estrutura do Projeto
 
-### 1️⃣ Clone o repositório
-
-```bash
-git clone https://github.com/ArthurFelipe27/AgendaSUS.git
-cd agendasus-api
-```
-
----
-
-### 2️⃣ Configure o Banco de Dados
-
-Crie o banco no MySQL:
-
-```sql
-CREATE DATABASE agendasus;
-```
-
-Configure o arquivo `src/main/resources/application.properties`:
-
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/agendasus?useSSL=false&serverTimezone=UTC
-spring.datasource.username=SEU_USUARIO
-spring.datasource.password=SUA_SENHA
-```
-
----
-
-### 3️⃣ Execute o Backend
-
-```bash
-mvn spring-boot:run
-```
-
-Ou execute pela IDE a classe:
-
-```
-AgendasusApiApplication.java
-```
-
-O backend estará disponível em:  
-👉 http://localhost:8080
-
----
-
-### 4️⃣ Acesse o Frontend
-
-Abra o navegador e acesse:
-
-👉 http://localhost:8080/login.html
-
----
-
-## 📂 Estrutura de Pastas
+A organização dos arquivos reflete a segregação de responsabilidades entre infraestrutura, interface e lógica de negócios:
 
 ```text
-agendasus-api/
-├── .mvn/
-├── src/
-│   ├── main/
-│   │   ├── java/br/com/tcc/agendasus/
-│   │   │   ├── config/        # Segurança, CORS e Exceptions
-│   │   │   ├── controller/    # Endpoints REST
-│   │   │   ├── dto/           # DTOs da aplicação
-│   │   │   ├── model/         # Entidades JPA e Enums
-│   │   │   ├── repository/    # Repositórios JPA
-│   │   │   └── service/       # Lógica de negócio
-│   │   └── resources/
-│   │       ├── static/        # Frontend (HTML, CSS, JS)
-│   │       │   ├── css/
-│   │       │   ├── js/        # Lógica paciente, médico e diretor
-│   │       │   └── *.html     # Telas do sistema
-│   │       └── application.properties
-│   └── test/                  # Testes
-└── pom.xml                    # Dependências Maven
-```
+AgendaSUS/
+├── docker-compose.yml       # Orquestração dos contêineres (DB, Backend, Nginx)
+├── Dockerfile               # Instruções de build da imagem do Spring Boot
+├── nginx.conf               # Configurações de roteamento e proxy reverso
+├── .env.example             # Modelo de variáveis de ambiente do sistema
+├── pom.xml                  # Dependências do Maven
+└── src/
+    └── main/
+        ├── java/br/com/tcc/agendasus/
+        │   ├── config/      # Configurações globais (Segurança, Exceções)
+        │   ├── controller/  # Endpoints REST (Agendamento, Conteúdo, Public, etc.)
+        │   ├── dto/         # Objetos de transferência de dados
+        │   ├── model/       # Entidades JPA e Enums
+        │   ├── repository/  # Interfaces de acesso ao banco (Spring Data)
+        │   ├── security/    # Filtros JWT e autenticação
+        │   └── service/     # Regras de negócios
+        └── resources/
+            ├── application.properties  # Configurações do Spring
+            └── static/                 # Arquivos do Frontend
+                ├── css/
+                ├── js/
+                ├── index.html          # Portal Público
+                └── *dashboard.html     # Painéis Administrativos
 
----
+````
 
-## 📸 Demonstração
+## Como Executar o Projeto Localmente  
+Requisitos Necessários:  
+- Docker e Docker Compose instalados.
+- Git.
 
-### Tela de Login
+Passo a Passo
+Clone o repositório:  
+``git clone [https://github.com/ArthurFelipe27/AgendaSUS.git](https://github.com/ArthurFelipe27/AgendaSUS.git)``  
+``cd AgendaSUS``  
 
-<img width="1920" height="1080" alt="Tela de Login" src="https://github.com/user-attachments/assets/5e3bdb0c-cfac-4b93-a682-5d1f85371c15" />
+Configure as Variáveis de Ambiente:  
+Copie o arquivo de exemplo e crie o seu **.env** oficial. Preencha as senhas e chaves com dados seguros.
 
-### Agendamento (Paciente)
 
-<img width="1875" height="965" alt="Agendamento Paciente" src="https://github.com/user-attachments/assets/d61abf2a-3ae3-4d67-bbb6-56652d7adba5" />
-<img width="1758" height="942" alt="Agendamento Paciente" src="https://github.com/user-attachments/assets/ae4b53c6-a89b-484a-94d6-e70d92044bca" />
-<img width="1692" height="941" alt="Agendamento Paciente" src="https://github.com/user-attachments/assets/10a7331f-8a7d-41ee-86e6-afda15addcaa" />
+``cp .env.example .env``
 
-### Atendimento (Médico)
+Inicie os Contêineres:  
+Execute o comando abaixo para realizar o build do backend e subir a infraestrutura completa (Banco de Dados, API e Nginx).
 
-<img width="1767" height="933" alt="Atendimento Médico" src="https://github.com/user-attachments/assets/0ef55f96-4dee-4b60-aad4-e068b7756ad8" />
-<img width="1751" height="964" alt="Atendimento Médico" src="https://github.com/user-attachments/assets/61f5508a-1413-4aa1-b0af-f47d6db2fce1" />
 
----
+``docker-compose up -d --build``  
 
-## 📌 Status do Projeto
+Acesse a Aplicação:
 
-Projeto desenvolvido como **Trabalho de Conclusão de Curso (TCC)** e concluído dentro do escopo proposto.
+Portal Público: http://localhost:8080
 
----
+Tela de Login: http://localhost:8080/login.html
 
-## 🧑‍💻 Autor
+>(Nota: Para desenvolvimento sem Docker, certifique-se de ter o MySQL e o JDK 17 configurados, instale as dependências via **./mvnw clean install** e execute a classe **AgendasusApiApplication.java**).
 
-**Arthur Felipe**  
-🔗 LinkedIn: https://www.linkedin.com/in/arthurfelipedasilvamatos  
-🌐 GitHub: https://github.com/ArthurFelipe27  
+## Status Atual e Próximos Passos  
+O sistema encontra-se com sua arquitetura base e fluxos críticos estáveis e funcionais.
 
----
+Próximos passos planejados:
 
-## 📝 Licença
+- Implementação de documentação viva da API utilizando Swagger/OpenAPI.
 
-Este projeto está licenciado sob a **Licença MIT**.  
-Consulte o arquivo `LICENSE` para mais detalhes.
+- Padronização do tratamento de validações de formulários no frontend.
 
----
+- Melhorias na responsividade dos dashboards administrativos.
 
-💡 *A tecnologia a serviço da saúde, simplificando o acesso e melhorando o cuidado.*
+## 📸 Demonstração do Sistema
+
+Portal Público (Notícias e Campanhas)
+
+
+Dashboard Médico 
+
+Dashboard Paciente 
+
+Visão Administrativa do Diretor
+
+## Autor
+Arthur Felipe da Silva Matos
+
+Desenvolvedor de Software | Análise e Desenvolvimento de Sistemas
+
+LinkedIn: https://www.linkedin.com/in/arthurfelipe-dev | Portfólio https://arthurfelipe.dev.br/
+
+## Licença
+Este projeto é de código aberto e está licenciado sob os termos da licença MIT.
+
+*"A tecnologia só alcança seu verdadeiro propósito quando é utilizada para facilitar a vida das pessoas."*
