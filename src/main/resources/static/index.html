@@ -4,267 +4,258 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Portal oficial de curadoria, notícias e agendamentos do SUS.">
+    <meta name="description" content="Portal oficial de serviços, notícias e agendamentos de consultas do AgendaSUS.">
     <title>AgendaSUS - Portal de Serviços e Notícias</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
     <link rel="stylesheet" href="/css/style.css">
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: 'var(--cor-primaria)',
-                        primaryHover: 'var(--cor-primaria-hover)',
-                        success: 'var(--cor-sucesso)',
-                        successHover: 'var(--cor-sucesso-hover)',
-                        warning: 'var(--cor-aviso)',
-                        danger: 'var(--cor-perigo)',
-                        bodybg: 'var(--cor-fundo-body)',
-                        textmain: 'var(--cor-texto-principal)',
-                        textsec: 'var(--cor-texto-secundario)'
-                    }
-                }
-            }
-        }
-    </script>
-
-    <!-- LÓGICA ÚNICA PARA OS BOTÕES DO PORTAL -->
-    <style>
-        /* * Blinda os botões da página inicial contra as regras globais 
-         * de "a:hover" do style.css do sistema.
-         */
-
-        /* Botões com Preenchimento (Solid) - Força o texto BRANCO */
-        .btn-portal-solid,
-        a.bg-primary {
-            color: #FFFFFF !important;
-        }
-
-        .btn-portal-solid:hover,
-        a.bg-primary:hover {
-            color: #FFFFFF !important;
-        }
-
-        /* Botões Vazados (Outline) - Mantém a cor primária no texto */
-        .btn-portal-outline {
-            color: var(--cor-primaria) !important;
-        }
-
-        .btn-portal-outline:hover {
-            color: var(--cor-primaria) !important;
-        }
-    </style>
-
+    <link rel="stylesheet" href="/css/portal.css">
     <script src="/js/index.js" defer></script>
 </head>
 
-<body class="antialiased bg-bodybg text-textmain flex flex-col min-h-screen">
+<body class="portal-page">
+    <a href="#inicio" class="skip-link">Pular para o conteúdo principal</a>
 
-    <header class="glass-header sticky top-0 z-50 border-b border-gray-200 shadow-sm bg-white/95">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
-                <div class="flex items-center gap-3">
-                    <div
-                        class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-xl shadow-md">
-                        <i data-lucide="cross"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-2xl font-extrabold text-primary leading-tight tracking-tight">AgendaSUS</h1>
-                        <p class="text-xs text-success font-bold uppercase tracking-widest">Sistema Único de Saúde</p>
-                    </div>
-                </div>
+    <div class="portal-gov-bar" role="banner">
+        <div class="portal-container portal-gov-bar-inner">
+            <span class="portal-gov-label">Sistema Único de Saúde • Portal de Acesso ao Cidadão</span>
+            <span class="portal-gov-meta">Disque Saúde 136</span>
+        </div>
+    </div>
 
-                <nav class="hidden md:flex space-x-8">
-                    <a href="#inicio" class="text-textsec hover:text-primary font-medium transition">Início</a>
-                    <a href="#campanhas" class="text-textsec hover:text-primary font-medium transition">Campanhas</a>
-                    <a href="#noticias" class="text-textsec hover:text-primary font-medium transition">Notícias</a>
-                    <a href="#avisos" class="text-textsec hover:text-primary font-medium transition">Avisos</a>
-                </nav>
+    <header class="portal-header">
+        <div class="portal-container portal-header-inner">
+            <a href="#inicio" class="portal-brand" aria-label="AgendaSUS - Início">
+                <span class="portal-brand-mark" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" focusable="false">
+                        <rect x="9" y="3" width="6" height="18" rx="1.5"></rect>
+                        <rect x="3" y="9" width="18" height="6" rx="1.5"></rect>
+                    </svg>
+                </span>
+                <span class="portal-brand-text">
+                    <span class="portal-brand-name">AgendaSUS</span>
+                    <span class="portal-brand-sub">Sistema Único de Saúde</span>
+                </span>
+            </a>
 
-                <div class="flex items-center gap-4">
-                    <!-- Botão Outline -->
-                    <a href="/login.html"
-                        class="btn-portal-outline hidden sm:inline-flex items-center justify-center px-4 py-2.5 border-2 border-primary shadow-sm text-sm font-semibold rounded-md bg-white hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition">
-                        Entrar
-                    </a>
-                    <!-- Botão Preenchido (Protegido pela classe btn-portal-solid) -->
-                    <a href="/cadastro.html"
-                        class="btn-portal-solid inline-flex items-center justify-center px-4 py-2.5 border border-transparent shadow-md text-sm font-semibold rounded-md bg-primary hover:bg-primaryHover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition">
-                        Agendar Consulta
-                    </a>
-                </div>
+            <nav class="portal-nav" aria-label="Navegação principal">
+                <a href="#inicio" class="portal-nav-link">Início</a>
+                <a href="#campanhas" class="portal-nav-link">Campanhas e Artigos</a>
+                <a href="#noticias" class="portal-nav-link">Notícias</a>
+                <a href="#avisos" class="portal-nav-link">Avisos</a>
+            </nav>
+
+            <div class="portal-header-actions">
+                <a href="/login.html" class="portal-btn portal-btn-outline">Entrar</a>
+                <a href="/cadastro.html" class="portal-btn portal-btn-primary portal-header-cta-desktop">Agendar Consulta</a>
+                <button type="button" id="portal-menu-toggle" class="portal-menu-toggle"
+                    aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="portal-mobile-nav">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" aria-hidden="true">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
             </div>
         </div>
+
+        <nav id="portal-mobile-nav" class="portal-mobile-nav" aria-label="Navegação móvel">
+            <div class="portal-container">
+                <div class="portal-mobile-nav-list">
+                    <a href="#inicio" class="portal-mobile-nav-link">Início</a>
+                    <a href="#campanhas" class="portal-mobile-nav-link">Campanhas e Artigos</a>
+                    <a href="#noticias" class="portal-mobile-nav-link">Notícias</a>
+                    <a href="#avisos" class="portal-mobile-nav-link">Avisos</a>
+                </div>
+                <div class="portal-mobile-nav-actions">
+                    <a href="/login.html" class="portal-btn portal-btn-outline portal-btn-full">Entrar</a>
+                    <a href="/cadastro.html" class="portal-btn portal-btn-primary portal-btn-full">Agendar Consulta</a>
+                </div>
+            </div>
+        </nav>
     </header>
 
-    <main class="flex-grow">
-        <!-- Hero Section -->
-        <section id="inicio" class="relative bg-white overflow-hidden border-b border-gray-200">
-            <div class="absolute top-[-10%] left-[-10%] w-96 h-96 rounded-full bg-blue-50 opacity-70 blur-3xl"></div>
-            <div class="absolute bottom-[-10%] right-[-5%] w-80 h-80 rounded-full bg-blue-100 opacity-50 blur-3xl">
-            </div>
-
-            <div
-                class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 flex flex-col md:flex-row items-center gap-12">
-                <div class="md:w-1/2">
-                    <span
-                        class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-primary font-semibold text-sm mb-6 border border-blue-100 shadow-sm">
-                        <i data-lucide="check-circle" class="w-4 h-4"></i> Portal Oficial
+    <main class="portal-main">
+        <section id="inicio" class="portal-hero">
+            <div class="portal-container portal-hero-grid">
+                <div>
+                    <span class="portal-pill">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        Portal Oficial de Saúde Pública
                     </span>
-                    <h2 class="text-4xl lg:text-5xl font-extrabold tracking-tight mb-6 text-gray-900 leading-tight">
-                        Sua saúde com mais <span class="text-primary">agilidade</span> e transparência.
-                    </h2>
-                    <p class="text-lg text-gray-600 mb-8 max-w-xl leading-relaxed">
-                        Acompanhe campanhas de vacinação, notícias da sua região e realize o agendamento da sua consulta
-                        na Unidade Básica de Saúde sem sair de casa.
+                    <h1 class="portal-hero-title">
+                        Sua saúde com mais <span>agilidade</span> e transparência.
+                    </h1>
+                    <p class="portal-hero-lead">
+                        Acompanhe campanhas de saúde, artigos informativos, notícias da sua região e realize o
+                        agendamento da sua consulta na Unidade Básica de Saúde de forma simples e segura.
                     </p>
-                    <div class="flex flex-col sm:flex-row gap-4">
-                        <!-- Botão Preenchido (Protegido) -->
-                        <a href="/cadastro.html"
-                            class="btn-portal-solid inline-flex justify-center items-center px-6 py-3.5 border border-transparent text-base font-semibold rounded-md bg-primary hover:bg-primaryHover transition shadow-md hover:shadow-lg">
-                            Primeiro Acesso
-                        </a>
-                        <!-- Botão Secundário Outline (Protegido) -->
-                        <a href="#campanhas"
-                            class="btn-portal-outline inline-flex justify-center items-center px-6 py-3.5 border-2 border-primary text-base font-semibold rounded-md bg-white hover:bg-blue-50 transition shadow-sm">
-                            Ver Campanhas
-                        </a>
+                    <div class="portal-hero-actions">
+                        <a href="/cadastro.html" class="portal-btn portal-btn-primary portal-btn-lg">Primeiro Acesso</a>
+                        <a href="#campanhas" class="portal-btn portal-btn-outline portal-btn-lg">Ver Conteúdos</a>
                     </div>
                 </div>
 
-                <div class="md:w-1/2 relative w-full" id="hero-destaque-container">
-                    <div class="animate-pulse bg-gray-100 rounded-2xl h-80 w-full border border-gray-200 shadow-sm">
-                    </div>
+                <div id="hero-destaque-container" aria-live="polite">
+                    <div class="portal-skeleton-card" aria-hidden="true"></div>
                 </div>
             </div>
         </section>
 
-        <!-- Loading State -->
-        <div id="loading-state" class="flex justify-center items-center py-20">
-            <i data-lucide="loader-2" class="w-10 h-10 text-primary animate-spin"></i>
-            <span class="ml-3 text-lg text-textsec font-medium">Carregando conteúdos oficiais...</span>
+        <div id="loading-state" class="portal-loading" role="status" aria-live="polite">
+            <div class="spinner" aria-hidden="true"></div>
+            <span>Carregando conteúdos oficiais...</span>
         </div>
 
-        <div id="conteudo-principal" class="hidden">
-            <!-- Campanhas -->
-            <section id="campanhas" class="py-16 bg-bodybg">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="flex items-center gap-3 mb-10 border-b border-gray-200 pb-4">
-                        <div class="p-2 bg-blue-100 text-primary rounded-lg"><i data-lucide="heart-pulse"></i></div>
-                        <h3 class="text-3xl font-bold text-textmain">Campanhas Ativas</h3>
+        <div id="conteudo-principal" class="is-hidden">
+            <section id="campanhas" class="portal-section">
+                <div class="portal-container">
+                    <div class="portal-section-header">
+                        <span class="portal-section-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                            </svg>
+                        </span>
+                        <div>
+                            <h2 class="portal-section-title">Campanhas e Artigos de Saúde</h2>
+                            <p class="portal-section-subtitle">Orientações oficiais, prevenção e conteúdos educativos das unidades de saúde.</p>
+                        </div>
                     </div>
-                    <div id="campanhas-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+                    <div id="campanhas-grid" class="portal-grid-3"></div>
                 </div>
             </section>
 
-            <!-- Avisos -->
-            <section id="avisos" class="py-12 bg-orange-50 border-y border-orange-100 hidden">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="flex items-center gap-3 mb-6">
-                        <i data-lucide="alert-triangle" class="text-warning"></i>
-                        <h3 class="text-xl font-bold text-orange-900">Mural de Avisos da Unidade</h3>
+            <section id="avisos" class="portal-section-avisos is-hidden">
+                <div class="portal-container">
+                    <div class="portal-section-header">
+                        <span class="portal-section-icon portal-section-icon-warning" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                <line x1="12" y1="9" x2="12" y2="13"></line>
+                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                            </svg>
+                        </span>
+                        <div>
+                            <h2 class="portal-section-title">Mural de Avisos e Comunicados</h2>
+                            <p class="portal-section-subtitle">Informações operacionais e comunicados importantes das unidades.</p>
+                        </div>
                     </div>
-                    <div id="avisos-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    <div id="avisos-grid" class="portal-grid-2"></div>
                 </div>
             </section>
 
-            <!-- Notícias -->
-            <section id="noticias" class="py-16 bg-white">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="flex items-center gap-3 mb-10 border-b border-gray-200 pb-4">
-                        <div class="p-2 bg-blue-100 text-primary rounded-lg"><i data-lucide="newspaper"></i></div>
-                        <h3 class="text-3xl font-bold text-textmain">Últimas Notícias</h3>
+            <section id="noticias" class="portal-section portal-section-white">
+                <div class="portal-container">
+                    <div class="portal-section-header">
+                        <span class="portal-section-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
+                                <path d="M18 14h-8"></path>
+                                <path d="M15 18h-5"></path>
+                                <path d="M10 6h8v4h-8V6Z"></path>
+                            </svg>
+                        </span>
+                        <div>
+                            <h2 class="portal-section-title">Últimas Notícias</h2>
+                            <p class="portal-section-subtitle">Atualizações da rede pública de saúde e serviços disponíveis.</p>
+                        </div>
                     </div>
-                    <div id="noticias-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+                    <div id="noticias-grid" class="portal-grid-3"></div>
                 </div>
             </section>
         </div>
     </main>
 
-    <!-- Footer Governamental e Institucional Refinado -->
-    <footer class="bg-slate-900 text-slate-300 pt-16 pb-8 border-t-[6px] border-primary">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
-                <!-- Coluna 1: Marca e Sobre -->
-                <div class="col-span-1 lg:col-span-1">
-                    <div class="flex items-center gap-2 mb-4">
-                        <div class="w-10 h-10 bg-white rounded flex items-center justify-center text-primary font-bold">
-                            <i data-lucide="cross" class="w-6 h-6"></i>
-                        </div>
-                        <span class="text-2xl font-extrabold text-white tracking-tight">AgendaSUS</span>
-                    </div>
-                    <p class="text-sm leading-relaxed mb-6">
-                        Uma iniciativa governamental para modernizar e democratizar o acesso à saúde pública, unindo
-                        tecnologia e cuidado humano no agendamento de consultas nas UBS.
+    <footer class="portal-footer">
+        <div class="portal-container">
+            <div class="portal-footer-grid">
+                <div>
+                    <a href="#inicio" class="portal-brand">
+                        <span class="portal-brand-mark" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" focusable="false">
+                                <rect x="9" y="3" width="6" height="18" rx="1.5"></rect>
+                                <rect x="3" y="9" width="18" height="6" rx="1.5"></rect>
+                            </svg>
+                        </span>
+                        <span class="portal-brand-text">
+                            <span class="portal-brand-name">AgendaSUS</span>
+                            <span class="portal-brand-sub">Sistema Único de Saúde</span>
+                        </span>
+                    </a>
+                    <p class="portal-footer-desc">
+                        Plataforma institucional para facilitar o acesso à saúde pública, unindo informação confiável e
+                        agendamento digital de consultas nas Unidades Básicas de Saúde.
                     </p>
                 </div>
 
-                <!-- Coluna 2: Navegação Rápida -->
                 <div>
-                    <h4 class="text-lg font-bold text-white mb-6 uppercase tracking-wider text-sm">Acesso Rápido</h4>
-                    <ul class="space-y-3 text-sm">
-                        <li><a href="/login.html" class="hover:text-white hover:underline transition">Acessar Meu
-                                Painel</a></li>
-                        <li><a href="/cadastro.html" class="hover:text-white hover:underline transition">Cadastrar como
-                                Paciente</a></li>
-                        <li><a href="#campanhas" class="hover:text-white hover:underline transition">Campanhas de
-                                Saúde</a></li>
-                        <li><a href="#noticias" class="hover:text-white hover:underline transition">Notícias
-                                Regionais</a></li>
+                    <h3 class="portal-footer-heading">Acesso Rápido</h3>
+                    <ul class="portal-footer-list">
+                        <li><a href="/login.html" class="portal-footer-link">Acessar Meu Painel</a></li>
+                        <li><a href="/cadastro.html" class="portal-footer-link">Cadastrar como Paciente</a></li>
+                        <li><a href="#campanhas" class="portal-footer-link">Campanhas e Artigos</a></li>
+                        <li><a href="#noticias" class="portal-footer-link">Últimas Notícias</a></li>
                     </ul>
                 </div>
 
-                <!-- Coluna 3: Institucional -->
                 <div>
-                    <h4 class="text-lg font-bold text-white mb-6 uppercase tracking-wider text-sm">Institucional</h4>
-                    <ul class="space-y-3 text-sm">
-                        <li><a href="#" class="hover:text-white hover:underline transition">Sobre o SUS</a></li>
-                        <li><a href="#" class="hover:text-white hover:underline transition">Portal da Transparência</a>
-                        </li>
-                        <li><a href="#" class="hover:text-white hover:underline transition">Política de Privacidade</a>
-                        </li>
-                        <li><a href="#" class="hover:text-white hover:underline transition">Termos de Uso</a></li>
+                    <h3 class="portal-footer-heading">Institucional</h3>
+                    <ul class="portal-footer-list">
+                        <li><a href="#inicio" class="portal-footer-link">Sobre o AgendaSUS</a></li>
+                        <li><a href="#avisos" class="portal-footer-link">Comunicados Oficiais</a></li>
+                        <li><a href="/esqueci-senha.html" class="portal-footer-link">Recuperar Acesso</a></li>
                     </ul>
                 </div>
 
-                <!-- Coluna 4: Contato e Ajuda -->
                 <div>
-                    <h4 class="text-lg font-bold text-white mb-6 uppercase tracking-wider text-sm">Atendimento</h4>
-                    <ul class="space-y-4 text-sm">
-                        <li class="flex items-start gap-3">
-                            <i data-lucide="phone" class="w-5 h-5 text-primary shrink-0 mt-0.5"></i>
+                    <h3 class="portal-footer-heading">Atendimento</h3>
+                    <ul class="portal-footer-list">
+                        <li class="portal-footer-contact-item">
+                            <svg class="portal-footer-contact-icon" width="18" height="18" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" aria-hidden="true">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
                             <div>
-                                <span class="block font-semibold text-white">Disque Saúde</span>
-                                <span class="text-lg font-bold text-primary">136</span>
+                                <strong>Disque Saúde</strong>
+                                <span class="portal-disque-numero">136</span>
                             </div>
                         </li>
-                        <li class="flex items-start gap-3">
-                            <i data-lucide="map-pin" class="w-5 h-5 text-primary shrink-0 mt-0.5"></i>
+                        <li class="portal-footer-contact-item">
+                            <svg class="portal-footer-contact-icon" width="18" height="18" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
                             <div>
-                                <span class="block">Esplanada dos Ministérios, Bloco G</span>
-                                <span>Brasília/DF - CEP: 70058-900</span>
+                                <span>Esplanada dos Ministérios, Bloco G</span><br>
+                                <span>Brasília/DF — CEP 70058-900</span>
                             </div>
                         </li>
                     </ul>
                 </div>
             </div>
 
-            <div class="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center text-xs">
-                <p class="mb-4 md:mb-0">&copy; 2026 Ministério da Saúde / Projeto TCC AgendaSUS. Todos os direitos
-                    reservados.</p>
-                <div class="flex gap-6">
+            <div class="portal-footer-bottom">
+                <p>&copy; 2026 Ministério da Saúde / Projeto TCC AgendaSUS. Todos os direitos reservados.</p>
+                <div class="portal-footer-bottom-meta">
                     <span>Versão 1.1.0</span>
-                    <a href="#" class="hover:text-white transition">Acessibilidade</a>
                 </div>
             </div>
         </div>
     </footer>
 
-    <!-- INTEGRAÇÃO ACESSIBILIDADE: VLibras -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
     <div vw class="enabled">
         <div vw-access-button class="active"></div>
         <div vw-plugin-wrapper>

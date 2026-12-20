@@ -1,0 +1,874 @@
+/* ===================================================================
+   AGENDA SUS - PORTAL PÚBLICO (Estilos Isolados)
+   Usa os tokens de :root definidos em css/style.css sem alterar
+   estilos de login, cadastro ou dashboards.
+   =================================================================== */
+
+.portal-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--cor-fundo-body);
+    color: var(--cor-texto-principal);
+}
+
+.portal-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+.portal-main {
+    flex: 1 0 auto;
+}
+
+.is-hidden {
+    display: none;
+}
+
+/* Link de pular para o conteúdo (acessibilidade) */
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background-color: var(--cor-primaria);
+    color: #ffffff;
+    padding: 0.75rem 1.25rem;
+    font-weight: 600;
+    z-index: 2000;
+    border-radius: 0 0 0.5rem 0;
+}
+
+.skip-link:focus {
+    left: 0;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+/* ===================================================================
+   1. Faixa Institucional Superior & Cabeçalho
+   =================================================================== */
+
+.portal-gov-bar {
+    background-color: var(--cor-primaria-hover);
+    color: #ffffff;
+    font-size: 0.8125rem;
+    padding: 0.4rem 0;
+}
+
+.portal-gov-bar-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.portal-gov-label {
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.portal-gov-meta {
+    opacity: 0.92;
+}
+
+.portal-header {
+    background-color: var(--cor-fundo-container);
+    border-bottom: 1px solid var(--cor-borda);
+    box-shadow: var(--sombra-card);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.portal-header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 76px;
+}
+
+.portal-brand,
+.portal-brand:visited {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--cor-texto-principal);
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.portal-brand:hover {
+    color: var(--cor-texto-principal);
+    text-decoration: none;
+}
+
+.portal-brand-mark {
+    width: 42px;
+    height: 42px;
+    border-radius: 0.625rem;
+    background-color: var(--cor-primaria);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.portal-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.portal-brand-name {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--cor-primaria);
+}
+
+.portal-brand-sub {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--cor-sucesso);
+}
+
+/* Navegação Desktop */
+.portal-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+}
+
+.portal-nav-link,
+.portal-nav-link:visited {
+    color: var(--cor-texto-secundario);
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+    padding: 0.35rem 0;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.portal-nav-link:hover,
+.portal-nav-link:focus-visible {
+    color: var(--cor-primaria);
+    border-bottom-color: var(--cor-primaria);
+    text-decoration: none;
+}
+
+.portal-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+}
+
+/* Botões do Portal (especificidade supera a / a:hover de style.css sem !important) */
+.portal-btn,
+.portal-btn:visited {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.15rem;
+    border-radius: 0.5rem;
+    font-size: 0.925rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+}
+
+.portal-btn:hover {
+    text-decoration: none;
+    transform: translateY(-1px);
+}
+
+.portal-btn:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--cor-primaria) 35%, transparent);
+    outline-offset: 2px;
+}
+
+.portal-btn-lg {
+    padding: 0.8rem 1.5rem;
+    font-size: 1rem;
+}
+
+.portal-btn-full {
+    width: 100%;
+}
+
+.portal-btn-primary,
+.portal-btn-primary:visited {
+    background-color: var(--cor-primaria);
+    border-color: var(--cor-primaria);
+    color: #ffffff;
+    box-shadow: var(--sombra-card);
+}
+
+.portal-btn-primary:hover {
+    background-color: var(--cor-primaria-hover);
+    border-color: var(--cor-primaria-hover);
+    color: #ffffff;
+    box-shadow: var(--sombra-card-hover);
+}
+
+.portal-btn-outline,
+.portal-btn-outline:visited {
+    background-color: var(--cor-fundo-container);
+    border-color: var(--cor-primaria);
+    color: var(--cor-primaria);
+}
+
+.portal-btn-outline:hover {
+    background-color: #eff6ff;
+    border-color: var(--cor-primaria-hover);
+    color: var(--cor-primaria-hover);
+}
+
+/* Botão Menu Mobile */
+.portal-menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 0.5rem;
+    border: 1px solid var(--cor-borda);
+    background-color: var(--cor-fundo-container);
+    color: var(--cor-texto-principal);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.portal-menu-toggle:hover {
+    background-color: var(--cor-fundo-body);
+    border-color: var(--cor-primaria);
+    color: var(--cor-primaria);
+}
+
+.portal-mobile-nav {
+    display: none;
+    border-top: 1px solid var(--cor-borda);
+    background-color: var(--cor-fundo-container);
+    padding: 1rem 0 1.25rem;
+}
+
+.portal-mobile-nav.is-open {
+    display: block;
+}
+
+.portal-mobile-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+}
+
+.portal-mobile-nav-link,
+.portal-mobile-nav-link:visited {
+    display: block;
+    padding: 0.65rem 0.75rem;
+    border-radius: 0.5rem;
+    color: var(--cor-texto-principal);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.portal-mobile-nav-link:hover {
+    background-color: var(--cor-fundo-body);
+    color: var(--cor-primaria);
+    text-decoration: none;
+}
+
+.portal-mobile-nav-actions {
+    display: flex;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--cor-borda);
+}
+
+/* ===================================================================
+   2. Seção Hero Institucional
+   =================================================================== */
+
+.portal-hero {
+    background-color: var(--cor-fundo-container);
+    border-bottom: 1px solid var(--cor-borda);
+    padding: 4rem 0;
+}
+
+.portal-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 3rem;
+    align-items: center;
+}
+
+.portal-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 9999px;
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: var(--cor-primaria);
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+}
+
+.portal-hero-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--cor-texto-principal);
+    margin-bottom: 1.25rem;
+}
+
+.portal-hero-title span {
+    color: var(--cor-primaria);
+}
+
+.portal-hero-lead {
+    font-size: 1.075rem;
+    color: var(--cor-texto-secundario);
+    margin-bottom: 2rem;
+    max-width: 560px;
+}
+
+.portal-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.875rem;
+}
+
+/* Card de Destaque no Hero */
+.portal-destaque-card {
+    background-color: var(--cor-fundo-container);
+    border: 1px solid var(--cor-borda);
+    border-left: 5px solid var(--cor-primaria);
+    border-radius: var(--raio-borda);
+    padding: 1.75rem;
+    box-shadow: var(--sombra-card);
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.portal-destaque-card:hover {
+    box-shadow: var(--sombra-card-hover);
+    transform: translateY(-2px);
+}
+
+.portal-destaque-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.portal-destaque-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--cor-texto-principal);
+    line-height: 1.3;
+    margin-bottom: 0.75rem;
+}
+
+.portal-destaque-desc {
+    color: var(--cor-texto-secundario);
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.portal-destaque-author {
+    font-size: 0.825rem;
+    color: var(--cor-texto-secundario);
+    margin-bottom: 1.25rem;
+}
+
+/* Skeleton de carregamento no Hero */
+.portal-skeleton-card {
+    background-color: var(--cor-fundo-body);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-borda);
+    height: 280px;
+    position: relative;
+    overflow: hidden;
+}
+
+.portal-skeleton-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+    animation: portalShimmer 1.4s infinite;
+}
+
+@keyframes portalShimmer {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+/* ===================================================================
+   3. Loading e Seções de Conteúdo
+   =================================================================== */
+
+.portal-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 4rem 1.5rem;
+    color: var(--cor-texto-secundario);
+    font-weight: 500;
+}
+
+.portal-section {
+    padding: 3.5rem 0;
+}
+
+.portal-section-white {
+    background-color: var(--cor-fundo-container);
+    border-top: 1px solid var(--cor-borda);
+}
+
+.portal-section-avisos {
+    background-color: #fff7ed;
+    border-top: 1px solid #fed7aa;
+    border-bottom: 1px solid #fed7aa;
+    padding: 2.75rem 0;
+}
+
+.portal-section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+.portal-section-avisos .portal-section-header {
+    border-bottom-color: #fed7aa;
+    margin-bottom: 1.5rem;
+}
+
+.portal-section-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 0.5rem;
+    background-color: #dbeafe;
+    color: var(--cor-primaria);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.portal-section-icon-warning {
+    background-color: #ffedd5;
+    color: var(--cor-aviso);
+}
+
+.portal-section-title {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--cor-texto-principal);
+    line-height: 1.25;
+}
+
+.portal-section-subtitle {
+    font-size: 0.925rem;
+    color: var(--cor-texto-secundario);
+    margin-top: 0.2rem;
+}
+
+/* Grids */
+.portal-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.portal-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+/* Cards de Conteúdo (alinhados ao padrão border-left do sistema) */
+.portal-card {
+    background-color: var(--cor-fundo-container);
+    border: 1px solid var(--cor-borda);
+    border-left: 5px solid var(--cor-primaria);
+    border-radius: var(--raio-borda);
+    padding: 1.5rem;
+    box-shadow: var(--sombra-card);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.portal-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--sombra-card-hover);
+    border-left-color: var(--cor-primaria-hover);
+}
+
+.portal-card-noticia {
+    border-left-color: var(--cor-sucesso);
+}
+
+.portal-card-noticia:hover {
+    border-left-color: var(--cor-sucesso-hover);
+}
+
+.portal-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.875rem;
+    flex-wrap: wrap;
+}
+
+.portal-tag {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.portal-tag-primary {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.portal-tag-success {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.portal-tag-warning {
+    background-color: #ffedd5;
+    color: #9a3412;
+}
+
+.portal-date {
+    font-size: 0.8rem;
+    color: var(--cor-texto-secundario);
+    font-weight: 500;
+}
+
+.portal-card-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--cor-texto-principal);
+    line-height: 1.35;
+    margin-bottom: 0.65rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.portal-card-desc {
+    font-size: 0.925rem;
+    color: var(--cor-texto-secundario);
+    margin-bottom: 1.25rem;
+    flex-grow: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.portal-card-footer {
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--cor-borda);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--cor-texto-secundario);
+}
+
+/* Card de Aviso */
+.portal-aviso-card {
+    background-color: var(--cor-fundo-container);
+    border: 1px solid #fed7aa;
+    border-left: 5px solid var(--cor-aviso);
+    border-radius: var(--raio-borda);
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--sombra-card);
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.portal-aviso-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: #ffedd5;
+    color: var(--cor-aviso);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+}
+
+.portal-aviso-title {
+    font-size: 1.025rem;
+    font-weight: 700;
+    color: var(--cor-texto-principal);
+    margin-bottom: 0.35rem;
+}
+
+.portal-aviso-desc {
+    font-size: 0.9rem;
+    color: var(--cor-texto-secundario);
+    margin-bottom: 0.65rem;
+}
+
+.portal-aviso-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.8rem;
+    color: var(--cor-texto-secundario);
+}
+
+.portal-aviso-date {
+    color: #9a3412;
+    font-weight: 600;
+}
+
+/* Estado vazio elegante */
+.portal-empty-state {
+    grid-column: 1 / -1;
+    background-color: var(--cor-fundo-container);
+    border: 1px dashed var(--cor-borda);
+    border-radius: var(--raio-borda);
+    padding: 2rem;
+    text-align: center;
+    color: var(--cor-texto-secundario);
+}
+
+/* ===================================================================
+   4. Rodapé Institucional Claro
+   =================================================================== */
+
+.portal-footer {
+    background-color: var(--cor-fundo-container);
+    border-top: 4px solid var(--cor-primaria);
+    color: var(--cor-texto-secundario);
+    padding: 3.5rem 0 2rem;
+    margin-top: auto;
+}
+
+.portal-footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+    gap: 2.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.portal-footer-desc {
+    font-size: 0.9rem;
+    margin-top: 1rem;
+    line-height: 1.65;
+}
+
+.portal-footer-heading {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--cor-texto-principal);
+    margin-bottom: 1rem;
+}
+
+.portal-footer-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    font-size: 0.9rem;
+}
+
+.portal-footer-link,
+.portal-footer-link:visited {
+    color: var(--cor-texto-secundario);
+    text-decoration: none;
+}
+
+.portal-footer-link:hover {
+    color: var(--cor-primaria);
+    text-decoration: underline;
+}
+
+.portal-footer-contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+}
+
+.portal-footer-contact-icon {
+    color: var(--cor-primaria);
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+}
+
+.portal-disque-numero {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--cor-primaria);
+}
+
+.portal-footer-bottom {
+    border-top: 1px solid var(--cor-borda);
+    padding-top: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.825rem;
+}
+
+.portal-footer-bottom-meta {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+/* ===================================================================
+   5. Responsividade (< 992px, < 768px e < 640px)
+   =================================================================== */
+
+@media (max-width: 992px) {
+    .portal-hero-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    .portal-grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .portal-footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .portal-nav {
+        display: none;
+    }
+
+    .portal-menu-toggle {
+        display: inline-flex;
+    }
+
+    .portal-hero {
+        padding: 2.75rem 0;
+    }
+
+    .portal-hero-title {
+        font-size: 2rem;
+    }
+
+    .portal-grid-3,
+    .portal-grid-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .portal-footer-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .portal-container {
+        padding: 0 1rem;
+    }
+
+    .portal-gov-bar {
+        font-size: 0.75rem;
+    }
+
+    .portal-header-inner {
+        min-height: 68px;
+        gap: 0.5rem;
+    }
+
+    .portal-brand-sub {
+        display: none;
+    }
+
+    .portal-brand-name {
+        font-size: 1.15rem;
+    }
+
+    .portal-brand-mark {
+        width: 36px;
+        height: 36px;
+    }
+
+    .portal-header-actions {
+        gap: 0.5rem;
+    }
+
+    /* Mantém o botão Entrar sempre visível no mobile (< 640px) */
+    .portal-header-actions .portal-btn {
+        padding: 0.5rem 0.85rem;
+        font-size: 0.85rem;
+    }
+
+    /* No mobile muito estreito, "Agendar Consulta" fica no menu mobile e no Hero para dar espaço ao Entrar + Menu */
+    .portal-header-cta-desktop {
+        display: none;
+    }
+
+    .portal-hero-title {
+        font-size: 1.75rem;
+    }
+
+    .portal-hero-actions {
+        flex-direction: column;
+    }
+
+    .portal-hero-actions .portal-btn {
+        width: 100%;
+    }
+}

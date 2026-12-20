@@ -1,0 +1,245 @@
+/* ===================================================================
+   AGENDA SUS - CADASTRO WIZARD / STEPPER (Estilos Isolados)
+   Carregado apenas em cadastro.html, utilizando os tokens de style.css
+   sem alterar login.html ou dashboards.
+   =================================================================== */
+
+.cadastro-auth-container .auth-form-container.wide {
+    max-width: 680px;
+}
+
+.cadastro-auth-container .auth-form p.cadastro-subtitle {
+    margin-bottom: 1.5rem;
+}
+
+.cadastro-back-home,
+.cadastro-back-home:visited {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--cor-texto-secundario);
+    margin-bottom: 1rem;
+    text-decoration: none;
+}
+
+.cadastro-back-home:hover {
+    color: var(--cor-primaria);
+    text-decoration: underline;
+}
+
+/* ===================================================================
+   Stepper / Linha do Tempo (3 Etapas)
+   =================================================================== */
+
+.wizard-stepper {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 1.75rem;
+    position: relative;
+}
+
+.wizard-stepper::before {
+    content: "";
+    position: absolute;
+    top: 18px;
+    left: 16%;
+    right: 16%;
+    height: 2px;
+    background-color: var(--cor-borda);
+    z-index: 0;
+}
+
+.wizard-step-trigger {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    background: transparent;
+    border: none;
+    padding: 0 0.25rem;
+    cursor: default;
+    color: var(--cor-texto-secundario);
+    font-family: inherit;
+    text-align: center;
+    transition: color 0.2s ease;
+}
+
+.wizard-step-trigger.is-clickable {
+    cursor: pointer;
+}
+
+.wizard-step-trigger:focus-visible {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 4px;
+    border-radius: 0.5rem;
+}
+
+.wizard-step-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    font-weight: 700;
+    background-color: var(--cor-fundo-container);
+    border: 2px solid var(--cor-borda);
+    color: var(--cor-texto-secundario);
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wizard-step-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.wizard-step-status {
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--cor-texto-secundario);
+}
+
+/* Etapa Ativa */
+.wizard-step-trigger.is-active {
+    color: var(--cor-primaria);
+}
+
+.wizard-step-trigger.is-active .wizard-step-circle {
+    background-color: var(--cor-primaria);
+    border-color: var(--cor-primaria);
+    color: #ffffff;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--cor-primaria) 20%, transparent);
+}
+
+.wizard-step-trigger.is-active .wizard-step-status {
+    color: var(--cor-primaria);
+}
+
+/* Etapa Concluída */
+.wizard-step-trigger.is-completed {
+    color: var(--cor-sucesso);
+}
+
+.wizard-step-trigger.is-completed .wizard-step-circle {
+    background-color: var(--cor-sucesso);
+    border-color: var(--cor-sucesso);
+    color: #ffffff;
+}
+
+.wizard-step-trigger.is-completed .wizard-step-status {
+    color: var(--cor-sucesso);
+}
+
+.wizard-step-trigger.is-completed:hover .wizard-step-circle {
+    background-color: var(--cor-sucesso-hover);
+    border-color: var(--cor-sucesso-hover);
+}
+
+/* ===================================================================
+   Painéis das Etapas (Mantidos no DOM; alternância por visibilidade)
+   =================================================================== */
+
+.wizard-steps-container {
+    display: block;
+}
+
+.wizard-step {
+    display: none;
+    margin: 0;
+    animation: wizardFadeIn 0.2s ease-out;
+}
+
+.wizard-step.is-active {
+    display: block;
+}
+
+@keyframes wizardFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.wizard-step-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1.25rem;
+}
+
+.wizard-field-full {
+    grid-column: 1 / -1;
+}
+
+.cadastro-auth-container .auth-form p.wizard-step-hint {
+    font-size: 0.875rem;
+    color: var(--cor-texto-secundario);
+    margin-bottom: 1.25rem;
+}
+
+/* ===================================================================
+   Ações de Navegação do Wizard
+   =================================================================== */
+
+.wizard-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.wizard-actions-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
+}
+
+.wizard-actions .wizard-hidden,
+.wizard-hidden,
+.wizard-actions [hidden] {
+    display: none;
+}
+
+/* ===================================================================
+   Responsividade
+   =================================================================== */
+
+@media (max-width: 640px) {
+    .wizard-step-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .wizard-step-label {
+        font-size: 0.72rem;
+    }
+
+    .wizard-step-status {
+        display: none;
+    }
+
+    .wizard-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .wizard-actions-right {
+        margin-left: 0;
+        flex-direction: column;
+    }
+
+    .wizard-actions .btn {
+        width: 100%;
+    }
+}
