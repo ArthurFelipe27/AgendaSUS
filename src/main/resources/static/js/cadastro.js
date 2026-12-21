@@ -33,6 +33,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const lengthCheck = document.getElementById('length-check');
     const numberCheck = document.getElementById('number-check');
 
+    // --- Elementos do Aceite LGPD / ANPD ---
+    const lgpdConsentBox = document.getElementById('lgpd-consent-box');
+    const aceiteLgpdInput = document.getElementById('aceite-lgpd');
+    const lgpdValidation = document.getElementById('lgpd-validation');
+    const lgpdReadStatus = document.getElementById('lgpd-read-status');
+    const btnAbrirLgpd = document.getElementById('btn-abrir-lgpd');
+    const lgpdModal = document.getElementById('lgpd-modal');
+    const lgpdTermsBody = document.getElementById('lgpd-terms-body');
+    const lgpdScrollHint = document.getElementById('lgpd-scroll-hint');
+    const btnFecharLgpdX = document.getElementById('btn-fechar-lgpd-x');
+    const btnFecharLgpd = document.getElementById('btn-fechar-lgpd');
+    const btnConfirmarLeituraLgpd = document.getElementById('btn-confirmar-leitura-lgpd');
+    let lgpdReadCompleted = false;
+
     // --- Elementos do Wizard / Stepper ---
     const stepPanels = Array.from(cadastroForm.querySelectorAll('.wizard-step'));
     const stepTriggers = Array.from(cadastroForm.querySelectorAll('.wizard-step-trigger'));
@@ -227,6 +241,70 @@ document.addEventListener('DOMContentLoaded', () => {
         return isValid;
     }
 
+    function marcarLeituraLgpdConcluida() {
+        lgpdReadCompleted = true;
+        if (aceiteLgpdInput) aceiteLgpdInput.disabled = false;
+        if (btnConfirmarLeituraLgpd) btnConfirmarLeituraLgpd.disabled = false;
+        if (lgpdReadStatus) {
+            lgpdReadStatus.textContent = 'Leitura concluída';
+            lgpdReadStatus.classList.add('is-read');
+        }
+        if (lgpdScrollHint) {
+            lgpdScrollHint.textContent = 'Leitura concluída! Você já pode confirmar o aceite.';
+            lgpdScrollHint.classList.add('is-ready');
+        }
+    }
+
+    function verificarRolagemLgpd() {
+        if (!lgpdTermsBody || lgpdReadCompleted) return;
+        const chegouAoFinal = lgpdTermsBody.scrollTop + lgpdTermsBody.clientHeight >= lgpdTermsBody.scrollHeight - 16;
+        if (chegouAoFinal) {
+            marcarLeituraLgpdConcluida();
+        }
+    }
+
+    function abrirModalLgpd() {
+        if (!lgpdModal) return;
+        lgpdModal.hidden = false;
+        lgpdModal.classList.remove('wizard-hidden');
+        document.body.style.overflow = 'hidden';
+        if (lgpdTermsBody) {
+            lgpdTermsBody.scrollTop = 0;
+            lgpdTermsBody.focus();
+            // Caso a tela seja grande o suficiente para exibir todo o texto sem barra de rolagem
+            requestAnimationFrame(verificarRolagemLgpd);
+        }
+    }
+
+    function fecharModalLgpd(retornarFocoParaAceite = false) {
+        if (!lgpdModal || lgpdModal.hidden) return;
+        lgpdModal.classList.add('wizard-hidden');
+        lgpdModal.hidden = true;
+        document.body.style.overflow = '';
+        if (retornarFocoParaAceite && aceiteLgpdInput && !aceiteLgpdInput.disabled) {
+            aceiteLgpdInput.focus();
+        } else if (btnAbrirLgpd) {
+            btnAbrirLgpd.focus();
+        }
+    }
+
+    function validateLgpdConsent() {
+        if (!aceiteLgpdInput) return true;
+        const isValid = lgpdReadCompleted && aceiteLgpdInput.checked;
+        let message = '';
+        if (!lgpdReadCompleted) {
+            message = 'Abra e leia os Termos de Uso e Privacidade até o final para aceitar.';
+        } else if (!aceiteLgpdInput.checked) {
+            message = 'Você precisa marcar o aceite dos Termos de Uso e Privacidade para concluir.';
+        }
+        if (lgpdConsentBox) {
+            lgpdConsentBox.classList.toggle('input-valid', isValid);
+            lgpdConsentBox.classList.toggle('input-invalid', !isValid);
+        }
+        if (lgpdValidation) lgpdValidation.textContent = isValid ? '' : message;
+        return isValid;
+    }
+
     // --- Navegação e Validação do Wizard ---
 
     function getStepOfElement(element) {
@@ -323,7 +401,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const isCPFValid = handleCPFInput();
         const isSenhaValid = validatePasswordCriteria();
         const isConfirmaSenhaValid = validatePasswordMatch();
-        return isEmailValid && isCPFValid && isSenhaValid && isConfirmaSenhaValid;
+        const isLgpdValid = validateLgpdConsent();
+        return isEmailValid && isCPFValid && isSenhaValid && isConfirmaSenhaValid && isLgpdValid;
     }
 
     function validateStepByNumber(stepNumber) {
@@ -417,6 +496,40 @@ document.addEventListener('DOMContentLoaded', () => {
     sexoInput.addEventListener('change', validateSexo);
     cepInput.addEventListener('input', handleCEPInput);
 
+    // --- Event Listeners do Modal / Aceite LGPD ---
+    if (btnAbrirLgpd) btnAbrirLgpd.addEventListener('click', abrirModalLgpd);
+    if (btnFecharLgpdX) btnFecharLgpdX.addEventListener('click', () => fecharModalLgpd(false));
+    if (btnFecharLgpd) btnFecharLgpd.addEventListener('click', () => fecharModalLgpd(false));
+    if (lgpdTermsBody) lgpdTermsBody.addEventListener('scroll', verificarRolagemLgpd);
+
+    if (lgpdModal) {
+        lgpdModal.addEventListener('click', (event) => {
+            if (event.target === lgpdModal) {
+                fecharModalLgpd(false);
+            }
+        });
+    }
+
+    if (btnConfirmarLeituraLgpd) {
+        btnConfirmarLeituraLgpd.addEventListener('click', () => {
+            if (!lgpdReadCompleted) return;
+            aceiteLgpdInput.disabled = false;
+            aceiteLgpdInput.checked = true;
+            validateLgpdConsent();
+            fecharModalLgpd(true);
+        });
+    }
+
+    if (aceiteLgpdInput) {
+        aceiteLgpdInput.addEventListener('change', validateLgpdConsent);
+    }
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && lgpdModal && !lgpdModal.hidden) {
+            fecharModalLgpd(false);
+        }
+    });
+
     // --- Event Listeners do Wizard ---
     btnNextStep.addEventListener('click', handleNextStep);
     btnPrevStep.addEventListener('click', handlePrevStep);
@@ -479,8 +592,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!isStep1Valid || !isStep2Valid || !isStep3Valid) {
             showToast('Por favor, corrija os campos inválidos.', 'error');
-            const firstInvalidInput = cadastroForm.querySelector('.input-invalid');
-            focusFieldInStep(firstInvalidInput);
+            const firstInvalidInput = cadastroForm.querySelector('input.input-invalid, select.input-invalid');
+            if (firstInvalidInput) {
+                focusFieldInStep(firstInvalidInput);
+            } else if (!lgpdReadCompleted && btnAbrirLgpd) {
+                focusFieldInStep(btnAbrirLgpd);
+            } else if (aceiteLgpdInput) {
+                focusFieldInStep(aceiteLgpdInput);
+            }
             return;
         }
 

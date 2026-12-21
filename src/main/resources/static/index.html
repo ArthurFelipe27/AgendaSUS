@@ -254,6 +254,45 @@
         </div>
     </footer>
 
+    <!-- Modal de Leitura Expandida (Acessível) -->
+    <div id="conteudo-modal" class="portal-modal-overlay is-hidden" role="dialog" aria-modal="true"
+        aria-labelledby="conteudo-modal-titulo" hidden>
+        <div class="portal-modal-dialog" role="document">
+            <div class="portal-modal-header">
+                <div class="portal-modal-header-meta">
+                    <span id="conteudo-modal-tipo" class="portal-tag portal-tag-primary"></span>
+                    <span id="conteudo-modal-data" class="portal-date"></span>
+                </div>
+                <button type="button" id="conteudo-modal-close" class="portal-modal-close"
+                    aria-label="Fechar janela de leitura">&times;</button>
+            </div>
+            <div class="portal-modal-body">
+                <h2 id="conteudo-modal-titulo" class="portal-modal-title"></h2>
+                <p id="conteudo-modal-autor" class="portal-modal-author"></p>
+                <div id="conteudo-modal-corpo" class="portal-modal-content"></div>
+            </div>
+            <div class="portal-modal-footer">
+                <button type="button" id="conteudo-modal-close-footer" class="portal-btn portal-btn-outline">Fechar</button>
+                <a href="/login.html" class="portal-btn portal-btn-primary">Acessar Meu Painel</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Banner de Cookies Institucional (Não bloqueante) -->
+    <aside id="cookie-banner" class="portal-cookie-banner is-hidden" role="region"
+        aria-label="Aviso de privacidade e cookies" hidden>
+        <div class="portal-container portal-cookie-inner">
+            <div class="portal-cookie-text">
+                <strong>Privacidade e Cookies</strong>
+                <p>Utilizamos cookies essenciais e armazenamento local para melhorar sua navegação e manter preferências no portal AgendaSUS, em conformidade com a LGPD.</p>
+            </div>
+            <div class="portal-cookie-actions">
+                <button type="button" id="cookie-btn-recusar" class="portal-btn portal-btn-outline">Recusar</button>
+                <button type="button" id="cookie-btn-aceitar" class="portal-btn portal-btn-primary">Aceitar</button>
+            </div>
+        </div>
+    </aside>
+
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
 
     <div vw class="enabled">

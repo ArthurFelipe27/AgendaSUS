@@ -20,7 +20,14 @@
 
         <div class="auth-form-panel">
             <main class="auth-form-container wide">
-                <a href="/" class="cadastro-back-home">&larr; Voltar para o Portal</a>
+                <a href="/index.html" class="auth-back-home">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    Voltar para a página inicial
+                </a>
 
                 <form id="cadastro-form" class="auth-form" novalidate>
                     <h2>Crie sua Conta</h2>
@@ -180,6 +187,25 @@
                                     <input type="password" id="confirmaSenha" required autocomplete="new-password">
                                     <span class="validation-message" id="confirmaSenha-validation"></span>
                                 </div>
+                                <div class="input-group wizard-field-full">
+                                    <div class="lgpd-consent-box" id="lgpd-consent-box">
+                                        <div class="lgpd-consent-header">
+                                            <div>
+                                                <strong class="lgpd-consent-title">Termos de Uso e Privacidade (LGPD / ANPD)</strong>
+                                                <p class="lgpd-consent-helper">Para concluir o cadastro, abra e leia o documento até o final.</p>
+                                            </div>
+                                            <span id="lgpd-read-status" class="lgpd-status-badge">Leitura pendente</span>
+                                        </div>
+                                        <button type="button" id="btn-abrir-lgpd" class="btn btn-secondary btn-sm lgpd-open-btn">
+                                            Ler Termos de Uso e Política de Privacidade
+                                        </button>
+                                        <label class="lgpd-checkbox-label" for="aceite-lgpd">
+                                            <input type="checkbox" id="aceite-lgpd" disabled>
+                                            <span>Li integralmente e concordo com os Termos de Uso e a Política de Privacidade do AgendaSUS (Lei nº 13.709/2018 — LGPD).</span>
+                                        </label>
+                                        <span class="validation-message" id="lgpd-validation"></span>
+                                    </div>
+                                </div>
                             </div>
                         </fieldset>
                     </div>
@@ -199,6 +225,51 @@
                     </div>
                 </form>
             </main>
+        </div>
+    </div>
+
+    <!-- Modal de Leitura Obrigatória LGPD / ANPD (fora do formulário) -->
+    <div id="lgpd-modal" class="lgpd-modal-overlay wizard-hidden" role="dialog" aria-modal="true"
+        aria-labelledby="lgpd-modal-title" hidden>
+        <div class="lgpd-modal-dialog" role="document">
+            <div class="lgpd-modal-header">
+                <div>
+                    <h3 id="lgpd-modal-title">Termos de Uso e Política de Privacidade</h3>
+                    <p class="lgpd-modal-subtitle">Conformidade com a LGPD (Lei nº 13.709/2018) e diretrizes da ANPD</p>
+                </div>
+                <button type="button" id="btn-fechar-lgpd-x" class="btn-close" aria-label="Fechar termos">&times;</button>
+            </div>
+            <div id="lgpd-terms-body" class="lgpd-modal-body" tabindex="0">
+                <h4>1. Objeto e Finalidade do Tratamento</h4>
+                <p>O portal <strong>AgendaSUS</strong> tem como finalidade exclusiva viabilizar o cadastro de pacientes, o agendamento eletrônico de consultas nas Unidades Básicas de Saúde (UBS), o acompanhamento do histórico de atendimentos e a comunicação de informações oficiais de saúde pública.</p>
+
+                <h4>2. Dados Pessoais e Dados Sensíveis de Saúde (Art. 5º e Art. 11 da LGPD)</h4>
+                <p>Para a prestação dos serviços assistenciais, coletamos dados cadastrais (nome completo, nome social, CPF, data de nascimento, gênero, e-mail, telefone e endereço opcional) e dados sensíveis relacionados à saúde informados durante agendamentos e atendimentos médicos (sintomas, alergias, histórico clínico, exames, prescrições e atestados).</p>
+
+                <h4>3. Base Legal e Tutela da Saúde</h4>
+                <p>O tratamento dos dados ocorre em estrita observância à <strong>Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018)</strong> e às orientações da <strong>Autoridade Nacional de Proteção de Dados (ANPD)</strong>, fundamentado na execução de políticas públicas de saúde, no cumprimento de obrigação legal ou regulatória e na tutela da saúde por profissionais e serviços sanitários (Art. 7º, III e Art. 11, II, "b" e "f").</p>
+
+                <h4>4. Compartilhamento e Segurança da Informação</h4>
+                <p>Seus dados não são comercializados nem compartilhados com terceiros para fins publicitários. O acesso às informações clínicas é restrito a profissionais de saúde e gestores devidamente autenticados via credenciais individuais, controle de perfis de acesso e criptografia de senhas.</p>
+
+                <h4>5. Direitos do Titular (Art. 18 da LGPD)</h4>
+                <p>Você pode, a qualquer momento, solicitar confirmação da existência de tratamento, acesso aos seus dados, correção de informações incompletas ou desatualizadas diretamente no painel <em>Meu Perfil</em>, bem como informações sobre entidades públicas com as quais seus dados são compartilhados e peticionamento junto à ANPD.</p>
+
+                <h4>6. Retenção, Eliminação e Responsabilidades do Usuário</h4>
+                <p>Os registros de saúde serão mantidos pelo prazo mínimo previsto na legislação sanitária vigente (incluindo guarda de prontuário). Ao criar sua conta, você se compromete a fornecer dados verídicos, manter sua senha em sigilo e utilizar o agendamento de forma responsável, cancelando consultas com antecedência quando não puder comparecer.</p>
+
+                <h4>7. Canal do Encarregado (DPO) e Disque Saúde</h4>
+                <p>Dúvidas, solicitações relativas à proteção de dados pessoais ou comunicações ao Encarregado pelo Tratamento de Dados Pessoais (DPO) podem ser encaminhadas pelos canais oficiais de atendimento institucional e pelo Disque Saúde <strong>136</strong>.</p>
+            </div>
+            <div class="lgpd-modal-footer">
+                <p id="lgpd-scroll-hint" class="lgpd-scroll-hint">Role até o final do texto para habilitar a confirmação de leitura.</p>
+                <div class="lgpd-modal-actions">
+                    <button type="button" id="btn-fechar-lgpd" class="btn btn-secondary">Fechar</button>
+                    <button type="button" id="btn-confirmar-leitura-lgpd" class="btn btn-primary" disabled>
+                        Li e concordo com os Termos
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 

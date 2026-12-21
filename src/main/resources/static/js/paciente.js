@@ -65,11 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                     <span>Meu Perfil</span>
                 </div>
-                <div class="dashboard-card" id="card-noticias">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
-                    <span>Notícias e Artigos</span>
-                </div>
-                 <div class="dashboard-card" id="card-ajuda">
+                <div class="dashboard-card" id="card-ajuda">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                     <span>Central de Ajuda</span>
                 </div>
@@ -81,10 +77,6 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('card-agendar').addEventListener('click', renderTelaDeAgendamento);
         document.getElementById('card-meus-agendamentos').addEventListener('click', renderMeusAgendamentos);
         document.getElementById('card-meu-perfil').addEventListener('click', renderMeuPerfil); // Chama a função atualizada
-        document.getElementById('card-noticias').addEventListener('click', () => {
-            document.getElementById('paciente-content-dinamico').innerHTML = `<div class="admin-section-header"><h3>Notícias e Artigos</h3></div>`;
-            renderNoticiasPublicas('paciente-content-dinamico');
-        });
         document.getElementById('card-ajuda').addEventListener('click', renderCentralDeAjuda);
 
         renderTelaDeAgendamento(); // Inicia na tela de agendamento

@@ -29,12 +29,12 @@ async function fetchAuthenticated(url, options = {}) {
 }
 
 /**
- * Remove os dados de autenticação do localStorage e redireciona para a página de login.
+ * Remove os dados de autenticação do localStorage e redireciona para a página inicial.
  */
 function logout() {
     localStorage.removeItem('jwtToken');
     localStorage.removeItem('userName');
-    window.location.href = 'login.html';
+    window.location.href = '/index.html';
 }
 
 /**

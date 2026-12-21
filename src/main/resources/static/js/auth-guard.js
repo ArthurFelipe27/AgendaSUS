@@ -6,7 +6,7 @@
     const currentPath = window.location.pathname;
 
     // 2. Define quais páginas são públicas e não precisam de guarda.
-    const publicPages = ['/login.html', '/cadastro.html', '/esqueci-senha.html', '/redefinir-senha.html', '/'];
+    const publicPages = ['/index.html', '/login.html', '/cadastro.html', '/esqueci-senha.html', '/redefinir-senha.html', '/'];
 
     // 3. Verifica se o token NÃO existe E se a página atual NÃO é uma das páginas públicas.
     if (!token && !publicPages.some(page => currentPath.endsWith(page))) {

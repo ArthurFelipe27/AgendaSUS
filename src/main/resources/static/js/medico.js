@@ -15,6 +15,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const SPINNER_HTML = `<div class="spinner-container"><div class="spinner"></div></div>`;
 
     /**
+     * Remove prefixos duplicados (Dr., Dra., Dr(a).) do início do nome antes de exibir a saudação.
+     */
+    function sanitizarNomeMedico(nome) {
+        return String(nome || '')
+            .trim()
+            .replace(/^(?:dr(?:\(a\)|a)?\.?\s+)+/i, '')
+            .trim();
+    }
+
+    /**
      * Limpa o editor TinyMCE antes de renderizar uma nova tela.
      */
     function cleanupBeforeRender() {
@@ -38,10 +48,11 @@ document.addEventListener('DOMContentLoaded', () => {
             dadosUsuarioAtual = await respMe.json(); // Armazena os dados
             idUsuarioLogado = dadosUsuarioAtual.id; // Guarda o ID
 
-            // Atualiza a mensagem de boas-vindas
+            // Atualiza a mensagem de boas-vindas sem duplicar prefixos Dr./Dra.
             const welcomeMsg = document.getElementById('welcome-message');
             if (welcomeMsg && dadosUsuarioAtual.nome) {
-                welcomeMsg.textContent = `Seja bem-vindo(a), Dr(a). ${dadosUsuarioAtual.nome}!`; // Personaliza para médico
+                const nomeLimpo = sanitizarNomeMedico(dadosUsuarioAtual.nome);
+                welcomeMsg.textContent = `Seja bem-vindo(a), Dr(a). ${nomeLimpo}!`;
             }
 
         } catch (e) {
@@ -899,9 +910,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 // A resposta agora contém o perfil completo atualizado
                 dadosUsuarioAtual = await response.json();
                 showToast('Nome atualizado com sucesso!', 'success');
-                // Atualiza o nome na barra de boas-vindas também
+                // Atualiza o nome na barra de boas-vindas também (sem duplicar Dr./Dra.)
                 const welcomeMsg = document.getElementById('welcome-message');
-                if (welcomeMsg) welcomeMsg.textContent = `Seja bem-vindo(a), Dr(a). ${dadosUsuarioAtual.nome}!`;
+                if (welcomeMsg) {
+                    const nomeLimpo = sanitizarNomeMedico(dadosUsuarioAtual.nome);
+                    welcomeMsg.textContent = `Seja bem-vindo(a), Dr(a). ${nomeLimpo}!`;
+                }
                 renderMeuPerfil(); // Re-renderiza a seção de perfil
             } else {
                 await handleApiError(response, 'nome-edit-error-medico');

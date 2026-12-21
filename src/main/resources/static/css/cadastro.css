@@ -12,23 +12,6 @@
     margin-bottom: 1.5rem;
 }
 
-.cadastro-back-home,
-.cadastro-back-home:visited {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--cor-texto-secundario);
-    margin-bottom: 1rem;
-    text-decoration: none;
-}
-
-.cadastro-back-home:hover {
-    color: var(--cor-primaria);
-    text-decoration: underline;
-}
-
 /* ===================================================================
    Stepper / Linha do Tempo (3 Etapas)
    =================================================================== */
@@ -240,6 +223,210 @@
     }
 
     .wizard-actions .btn {
+        width: 100%;
+    }
+}
+
+/* ===================================================================
+   Aceite LGPD / ANPD com Leitura Obrigatória
+   =================================================================== */
+
+.lgpd-consent-box {
+    background-color: #f8fafc;
+    border: 1px solid var(--cor-borda);
+    border-left: 4px solid var(--cor-primaria);
+    border-radius: 0.5rem;
+    padding: 1rem 1.15rem;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.lgpd-consent-box.input-invalid {
+    border-color: var(--cor-perigo);
+    background-color: #fef2f2;
+}
+
+.lgpd-consent-box.input-valid {
+    border-color: var(--cor-sucesso);
+    background-color: #f0fdf4;
+}
+
+.lgpd-consent-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.lgpd-consent-title {
+    display: block;
+    font-size: 0.925rem;
+    color: var(--cor-texto-principal);
+}
+
+.cadastro-auth-container .auth-form p.lgpd-consent-helper {
+    font-size: 0.8rem;
+    color: var(--cor-texto-secundario);
+    margin: 0.15rem 0 0 0;
+}
+
+.lgpd-status-badge {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: #ffedd5;
+    color: #9a3412;
+    white-space: nowrap;
+}
+
+.lgpd-status-badge.is-read {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.lgpd-open-btn {
+    margin-bottom: 0.85rem;
+}
+
+.input-group label.lgpd-checkbox-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    margin-bottom: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--cor-texto-principal);
+    cursor: pointer;
+    line-height: 1.45;
+}
+
+.input-group label.lgpd-checkbox-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 0.15rem;
+    padding: 0;
+    flex-shrink: 0;
+    accent-color: var(--cor-primaria);
+    cursor: pointer;
+}
+
+.input-group label.lgpd-checkbox-label input[type="checkbox"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+/* Modal LGPD */
+.lgpd-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    z-index: 2200;
+}
+
+.lgpd-modal-overlay.wizard-hidden,
+.lgpd-modal-overlay[hidden] {
+    display: none;
+}
+
+.lgpd-modal-dialog {
+    width: 100%;
+    max-width: 680px;
+    max-height: 88vh;
+    background-color: var(--cor-fundo-container);
+    border: 1px solid var(--cor-borda);
+    border-top: 4px solid var(--cor-primaria);
+    border-radius: var(--raio-borda);
+    box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.28);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: wizardFadeIn 0.2s ease-out;
+}
+
+.lgpd-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--cor-borda);
+    background-color: #f8fafc;
+}
+
+.lgpd-modal-header h3 {
+    font-size: 1.2rem;
+    color: var(--cor-primaria);
+    margin: 0;
+}
+
+.lgpd-modal-subtitle {
+    font-size: 0.825rem;
+    color: var(--cor-texto-secundario);
+    margin-top: 0.2rem;
+}
+
+.lgpd-modal-body {
+    padding: 1.35rem 1.5rem;
+    overflow-y: auto;
+    max-height: 46vh;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--cor-texto-principal);
+}
+
+.lgpd-modal-body h4 {
+    font-size: 0.98rem;
+    color: var(--cor-texto-principal);
+    margin: 1.1rem 0 0.4rem;
+}
+
+.lgpd-modal-body h4:first-child {
+    margin-top: 0;
+}
+
+.lgpd-modal-body p {
+    margin-bottom: 0.75rem;
+    color: var(--cor-texto-secundario);
+}
+
+.lgpd-modal-footer {
+    padding: 1rem 1.5rem 1.25rem;
+    border-top: 1px solid var(--cor-borda);
+    background-color: #f8fafc;
+}
+
+.lgpd-scroll-hint {
+    font-size: 0.825rem;
+    font-weight: 500;
+    color: #9a3412;
+    margin-bottom: 0.85rem;
+}
+
+.lgpd-scroll-hint.is-ready {
+    color: var(--cor-sucesso);
+}
+
+.lgpd-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+    .lgpd-modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .lgpd-modal-actions .btn {
         width: 100%;
     }
 }
