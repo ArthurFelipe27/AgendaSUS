@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import br.com.tcc.agendasus.dto.DTOs.AgendamentoCadastroDTO;
 import br.com.tcc.agendasus.dto.DTOs.AgendamentoResponseDTO;
 import br.com.tcc.agendasus.dto.DTOs.AgendamentoStatusUpdateDTO;
+import br.com.tcc.agendasus.dto.DTOs.CancelarAgendamentoDTO;
 import br.com.tcc.agendasus.dto.DTOs.FinalizarConsultaDTO;
 import br.com.tcc.agendasus.dto.DTOs.HorarioDisponivelDTO;
 import br.com.tcc.agendasus.dto.DTOs.ProntuarioDTO;
@@ -54,6 +55,7 @@ public class AgendamentoService {
     private final PrescricaoRepository prescricaoRepository;
     private final AtestadoRepository atestadoRepository;
     private final AuthorizationService authorizationService;
+    private final AuditoriaService auditoriaService;
 
     private static final Map<DayOfWeek, String> DIAS_DA_SEMANA_MAP = Map.of(
             DayOfWeek.MONDAY, "SEGUNDA", DayOfWeek.TUESDAY, "TERCA", DayOfWeek.WEDNESDAY, "QUARTA",
@@ -66,7 +68,7 @@ public class AgendamentoService {
             PacienteRepository pacienteRepository, MedicoRepository medicoRepository,
             ObjectMapper objectMapper, ExameRepository exameRepository,
             PrescricaoRepository prescricaoRepository, AtestadoRepository atestadoRepository,
-            AuthorizationService authorizationService) {
+            AuthorizationService authorizationService, AuditoriaService auditoriaService) {
         this.agendamentoRepository = agendamentoRepository;
         this.pacienteRepository = pacienteRepository;
         this.medicoRepository = medicoRepository;
@@ -75,6 +77,7 @@ public class AgendamentoService {
         this.prescricaoRepository = prescricaoRepository;
         this.atestadoRepository = atestadoRepository;
         this.authorizationService = authorizationService;
+        this.auditoriaService = auditoriaService;
     }
 
     @Transactional
@@ -203,7 +206,7 @@ public class AgendamentoService {
     }
 
     @Transactional
-    public AgendamentoResponseDTO cancelarAgendamentoPaciente(Long agendamentoId, Authentication authentication) {
+    public AgendamentoResponseDTO cancelarAgendamentoPaciente(Long agendamentoId, CancelarAgendamentoDTO dados, Authentication authentication) {
         Usuario usuarioLogado = authorizationService.getUsuarioLogado(authentication);
         if (usuarioLogado.getRole() != Role.PACIENTE) {
             throw new AccessDeniedException("Apenas pacientes podem cancelar agendamentos.");
@@ -217,8 +220,37 @@ public class AgendamentoService {
         if (statusAtual != StatusAgendamento.PENDENTE && statusAtual != StatusAgendamento.CONFIRMADO) {
             throw new IllegalArgumentException("Este agendamento não pode mais ser cancelado (Status: " + statusAtual + ").");
         }
+
+        if (dados == null || dados.motivo() == null || dados.motivo().isBlank()) {
+            throw new IllegalArgumentException("Selecione um motivo para o cancelamento.");
+        }
+        String motivoLimpo = dados.motivo().trim();
+        String justificativaLimpa = (dados.justificativa() != null && !dados.justificativa().isBlank())
+                ? dados.justificativa().trim()
+                : null;
+
+        if ("OUTRO".equalsIgnoreCase(motivoLimpo) && justificativaLimpa == null) {
+            throw new IllegalArgumentException("Ao selecionar 'Outro', a justificativa textual é obrigatória.");
+        }
+
         agendamento.setStatus(StatusAgendamento.CANCELADO);
-        return new AgendamentoResponseDTO(agendamentoRepository.save(agendamento));
+        agendamento.setMotivoCancelamento(motivoLimpo);
+        agendamento.setJustificativaCancelamento(justificativaLimpa);
+        Agendamento salvo = agendamentoRepository.save(agendamento);
+
+        String resumoJustificativa = "Motivo: " + motivoLimpo
+                + (justificativaLimpa != null ? " — " + justificativaLimpa : "");
+        auditoriaService.registrarEvento(
+                "AGENDAMENTO_CANCELADO_PACIENTE",
+                "AGENDAMENTO",
+                salvo.getId(),
+                usuarioLogado,
+                null,
+                "Status: " + statusAtual.name() + " -> CANCELADO",
+                resumoJustificativa
+        );
+
+        return new AgendamentoResponseDTO(salvo);
     }
 
     @Transactional(readOnly = true)

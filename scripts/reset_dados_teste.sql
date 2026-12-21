@@ -16,7 +16,9 @@ START TRANSACTION;
 
 SET SQL_SAFE_UPDATES = 0;
 
--- 1. Tabelas filhas de atendimento / pós-consulta (respeitando ordem de FKs)
+-- 1. Tabelas filhas de atendimento / pós-consulta / auditoria (respeitando ordem de FKs)
+DELETE FROM auditoria_evento;
+DELETE FROM solicitacao_alteracao_dados;
 DELETE FROM atestado;
 DELETE FROM exame;
 DELETE FROM prescricao;
@@ -40,6 +42,8 @@ DELETE FROM usuario;
 COMMIT;
 
 -- Reinicia contadores AUTO_INCREMENT das tabelas com chave gerada
+ALTER TABLE auditoria_evento AUTO_INCREMENT = 1;
+ALTER TABLE solicitacao_alteracao_dados AUTO_INCREMENT = 1;
 ALTER TABLE atestado AUTO_INCREMENT = 1;
 ALTER TABLE exame AUTO_INCREMENT = 1;
 ALTER TABLE prescricao AUTO_INCREMENT = 1;

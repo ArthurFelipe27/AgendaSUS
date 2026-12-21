@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import br.com.tcc.agendasus.dto.DTOs.AgendamentoCadastroDTO;
 import br.com.tcc.agendasus.dto.DTOs.AgendamentoResponseDTO;
 import br.com.tcc.agendasus.dto.DTOs.AgendamentoStatusUpdateDTO;
+import br.com.tcc.agendasus.dto.DTOs.CancelarAgendamentoDTO;
 import br.com.tcc.agendasus.dto.DTOs.FinalizarConsultaDTO;
 import br.com.tcc.agendasus.dto.DTOs.ProntuarioDTO;
 import br.com.tcc.agendasus.service.AgendamentoService;
@@ -58,8 +59,11 @@ public class AgendamentoController {
     }
 
     @PutMapping("/{id}/cancelar")
-    public ResponseEntity<AgendamentoResponseDTO> cancelarAgendamento(@PathVariable Long id, Authentication auth) {
-        return ResponseEntity.ok(service.cancelarAgendamentoPaciente(id, auth));
+    public ResponseEntity<AgendamentoResponseDTO> cancelarAgendamento(
+            @PathVariable Long id,
+            @RequestBody(required = false) @Valid CancelarAgendamentoDTO dados,
+            Authentication auth) {
+        return ResponseEntity.ok(service.cancelarAgendamentoPaciente(id, dados, auth));
     }
 
     @PostMapping("/{id}/finalizar")

@@ -221,4 +221,111 @@ SET horarios_disponiveis = @HORARIOS_MEDICO_3,
 WHERE id_usuario = @id_medico_3
   AND (horarios_disponiveis IS NULL OR JSON_LENGTH(horarios_disponiveis, '$.dias') = 0);
 
+-- -----------------------------------------------------------------------------
+-- 6. Conteúdos Públicos Iniciais (status PUBLICADO, tipos ARTIGO / NOTICIA / OUTRO)
+-- -----------------------------------------------------------------------------
+INSERT INTO conteudo (id_usuario, tipo, titulo, corpo, publicado_em, status, criado_em)
+SELECT
+    @id_diretor_geral,
+    'ARTIGO',
+    'Campanha Nacional de Vacinação contra a Influenza',
+    'Todas as Unidades Básicas de Saúde do Distrito Federal estão aplicando a vacina contra a gripe.\n\nO atendimento prioritário contempla idosos, gestantes, crianças, puérperas e profissionais da saúde. Para se vacinar, apresente documento oficial com foto e, se possível, a caderneta de vacinação.',
+    DATE_SUB(NOW(6), INTERVAL 2 DAY),
+    'PUBLICADO',
+    NOW(6)
+FROM DUAL
+WHERE @id_diretor_geral IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM conteudo WHERE titulo = 'Campanha Nacional de Vacinação contra a Influenza');
+
+INSERT INTO conteudo (id_usuario, tipo, titulo, corpo, publicado_em, status, criado_em)
+SELECT
+    @id_medico_1,
+    'ARTIGO',
+    'Prevenção contra a Dengue no período de chuvas',
+    'Com o aumento das chuvas, redobre os cuidados contra o mosquito Aedes aegypti.\n\nElimine água parada em vasos, calhas, pneus e recipientes descobertos. Em caso de febre alta, dor no corpo ou atrás dos olhos, procure a UBS mais próxima para avaliação clínica.',
+    DATE_SUB(NOW(6), INTERVAL 4 DAY),
+    'PUBLICADO',
+    NOW(6)
+FROM DUAL
+WHERE @id_medico_1 IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM conteudo WHERE titulo = 'Prevenção contra a Dengue no período de chuvas');
+
+INSERT INTO conteudo (id_usuario, tipo, titulo, corpo, publicado_em, status, criado_em)
+SELECT
+    @id_medico_2,
+    'ARTIGO',
+    'Multivacinação para Crianças e Adolescentes',
+    'Manter a caderneta de vacinação atualizada protege contra doenças graves como poliomielite, sarampo, meningite e HPV.\n\nAs salas de vacina das UBSs de Sobradinho, Gama, Asa Norte, Asa Sul e Taguatinga estão abertas de segunda a sexta-feira.',
+    DATE_SUB(NOW(6), INTERVAL 6 DAY),
+    'PUBLICADO',
+    NOW(6)
+FROM DUAL
+WHERE @id_medico_2 IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM conteudo WHERE titulo = 'Multivacinação para Crianças e Adolescentes');
+
+INSERT INTO conteudo (id_usuario, tipo, titulo, corpo, publicado_em, status, criado_em)
+SELECT
+    @id_diretor_geral,
+    'NOTICIA',
+    'Agendamento digital integrado disponível nas UBSs do DF',
+    'O portal AgendaSUS já permite que cidadãos cadastrados consultem a disponibilidade de médicos por especialidade e unidade de saúde, realizando a marcação de consultas de forma online.\n\nO acompanhamento de histórico clínico, prescrições, exames e atestados também fica centralizado no painel do paciente.',
+    DATE_SUB(NOW(6), INTERVAL 1 DAY),
+    'PUBLICADO',
+    NOW(6)
+FROM DUAL
+WHERE @id_diretor_geral IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM conteudo WHERE titulo = 'Agendamento digital integrado disponível nas UBSs do DF');
+
+INSERT INTO conteudo (id_usuario, tipo, titulo, corpo, publicado_em, status, criado_em)
+SELECT
+    @id_medico_3,
+    'NOTICIA',
+    'Programa Farmácia Popular amplia lista de medicamentos gratuitos',
+    'Medicamentos essenciais para hipertensão, diabetes, asma e uso contínuo seguem disponíveis gratuitamente pelo Programa Farmácia Popular.\n\nBasta apresentar receita médica dentro do prazo de validade, CPF e documento oficial com foto em uma farmácia credenciada.',
+    DATE_SUB(NOW(6), INTERVAL 3 DAY),
+    'PUBLICADO',
+    NOW(6)
+FROM DUAL
+WHERE @id_medico_3 IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM conteudo WHERE titulo = 'Programa Farmácia Popular amplia lista de medicamentos gratuitos');
+
+INSERT INTO conteudo (id_usuario, tipo, titulo, corpo, publicado_em, status, criado_em)
+SELECT
+    @id_diretor_geral,
+    'NOTICIA',
+    'UBS Asa Sul e UBS Taguatinga ampliam oferta de consultas clínicas',
+    'Para reduzir o tempo de espera na atenção primária, novas grades semanais de atendimento foram disponibilizadas para Clínica Geral, Pediatria e Cardiologia.\n\nAcesse seu painel de paciente para verificar os horários livres.',
+    DATE_SUB(NOW(6), INTERVAL 5 DAY),
+    'PUBLICADO',
+    NOW(6)
+FROM DUAL
+WHERE @id_diretor_geral IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM conteudo WHERE titulo = 'UBS Asa Sul e UBS Taguatinga ampliam oferta de consultas clínicas');
+
+INSERT INTO conteudo (id_usuario, tipo, titulo, corpo, publicado_em, status, criado_em)
+SELECT
+    @id_diretor_geral,
+    'OUTRO',
+    'Comunicado: Manutenção programada no portal neste domingo',
+    'Informamos que o sistema AgendaSUS passará por manutenção preventiva das 00h às 03h deste domingo.\n\nDurante essa janela, o agendamento online poderá ficar temporariamente indisponível. Consultas já confirmadas permanecem válidas.',
+    DATE_SUB(NOW(6), INTERVAL 12 HOUR),
+    'PUBLICADO',
+    NOW(6)
+FROM DUAL
+WHERE @id_diretor_geral IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM conteudo WHERE titulo = 'Comunicado: Manutenção programada no portal neste domingo');
+
+INSERT INTO conteudo (id_usuario, tipo, titulo, corpo, publicado_em, status, criado_em)
+SELECT
+    @id_diretor_geral,
+    'OUTRO',
+    'Aviso: Atualização de dados sensíveis agora com validação da Diretoria',
+    'Em conformidade com a LGPD, solicitações de alteração de CPF, data de nascimento, nome completo, nome social e gênero devem ser enviadas pelo menu Meu Perfil com justificativa para análise da diretoria.',
+    DATE_SUB(NOW(6), INTERVAL 6 HOUR),
+    'PUBLICADO',
+    NOW(6)
+FROM DUAL
+WHERE @id_diretor_geral IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM conteudo WHERE titulo = 'Aviso: Atualização de dados sensíveis agora com validação da Diretoria');
+
 COMMIT;

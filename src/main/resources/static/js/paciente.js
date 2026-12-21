@@ -181,17 +181,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 <p><strong>Nome:</strong> ${usuario.nome || 'N/A'}</p>
                 <p><strong>Nome Social:</strong> ${usuario.nomeSocial || 'N/A'}</p>
                 <p><strong>Email:</strong> ${usuario.email || 'N/A'}</p>
-                <p><strong>CPF:</strong> ${formatCPF(usuario.cpf) || 'N/A'}</p>  Formata CPF -->
+                <p><strong>CPF:</strong> ${formatCPF(usuario.cpf) || 'N/A'}</p>
                 <p><strong>Data de Nascimento:</strong> ${usuario.dataNascimento ? new Date(usuario.dataNascimento + 'T00:00:00').toLocaleDateString('pt-BR') : 'N/A'}</p>
                 <p><strong>Gênero:</strong> ${usuario.sexo || 'N/A'}</p>
-                <p><strong>Telefone:</strong> ${formatTelefone(usuario.telefone) || 'Não informado'}</p>  Formata Telefone -->
+                <p><strong>Telefone:</strong> ${formatTelefone(usuario.telefone) || 'Não informado'}</p>
                 <p><strong>Endereço:</strong> ${enderecoCompleto || 'Não informado'}</p>
             </div>
             <div class="form-actions" style="margin-top: 1.5rem;">
                 <button class="btn btn-primary" id="btn-editar-perfil">Editar Endereço/Telefone</button>
             </div>
 
-             Formulário de Edição (inicialmente oculto) -->
             <div id="perfil-edit-form-container" class="booking-form-container" style="display: none; margin-top: 2rem; border-top: 1px solid var(--cor-borda); padding-top: 2rem;">
                 <h4>Editar Endereço e Telefone</h4>
                 <form id="form-editar-paciente">
@@ -216,7 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <label for="edit-complemento">Complemento</label>
                         <input type="text" id="edit-complemento" value="${usuario.complemento || ''}">
                      </div>
-                     <input type="hidden" id="edit-estado" value="DF">  Estado fixo -->
+                     <input type="hidden" id="edit-estado" value="DF">
                      <div class="form-actions">
                          <button type="submit" class="btn btn-success">Salvar Alterações</button>
                          <button type="button" class="btn btn-secondary" id="btn-cancelar-edicao">Cancelar</button>
@@ -225,7 +224,67 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         </div>
 
-         Seção de Alterar Senha -->
+        <div class="section-card" style="margin-top: 1.5rem;">
+            <div class="admin-section-header">
+                <h4>Solicitar Alteração de Dados Sensíveis</h4>
+            </div>
+            <p style="color: var(--cor-texto-secundario); margin-bottom: 1.25rem;">
+                Por segurança e conformidade com a LGPD, alterações em <strong>Nome Completo, Nome Social, CPF, Data de Nascimento e Gênero</strong> precisam de aprovação da diretoria. Preencha apenas os campos que deseja corrigir.
+            </p>
+            <form id="form-solicitar-alteracao-sensivel">
+                <div id="solicitacao-sensivel-error" class="error-message" style="display:none;"></div>
+                <div class="form-sections">
+                    <div class="input-group">
+                        <label for="sol-nome">Novo Nome Completo (Opcional)</label>
+                        <input type="text" id="sol-nome" placeholder="Deixe em branco se não for alterar">
+                    </div>
+                    <div class="input-group">
+                        <label for="sol-nomeSocial">Novo Nome Social (Opcional)</label>
+                        <input type="text" id="sol-nomeSocial" placeholder="Deixe em branco se não for alterar">
+                    </div>
+                    <div class="input-group">
+                        <label for="sol-cpf">Novo CPF (Opcional)</label>
+                        <input type="text" id="sol-cpf" maxlength="14" placeholder="XXX.XXX.XXX-XX">
+                    </div>
+                    <div class="input-group">
+                        <label for="sol-dataNascimento">Nova Data de Nascimento (Opcional)</label>
+                        <input type="date" id="sol-dataNascimento">
+                    </div>
+                    <div class="input-group">
+                        <label for="sol-sexo">Novo Gênero (Opcional)</label>
+                        <select id="sol-sexo">
+                            <option value="">Não alterar</option>
+                            <option value="M">Masculino</option>
+                            <option value="F">Feminino</option>
+                            <option value="OUTRO">Outro</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="sol-motivo">Motivo da Solicitação (Obrigatório)</label>
+                        <select id="sol-motivo" required>
+                            <option value="">Selecione um motivo...</option>
+                            <option value="Correção de erro de digitação">Correção de erro de digitação</option>
+                            <option value="Atualização de nome civil / nome social">Atualização de nome civil / nome social</option>
+                            <option value="Divergência cadastral no documento">Divergência cadastral no documento</option>
+                            <option value="Outro">Outro</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="sol-justificativa">Justificativa Detalhada (Obrigatório)</label>
+                    <textarea id="sol-justificativa" rows="3" required placeholder="Explique o motivo da correção solicitada..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Enviar Solicitação para Análise</button>
+                </div>
+            </form>
+
+            <div style="margin-top: 2rem; border-top: 1px solid var(--cor-borda); padding-top: 1.5rem;">
+                <h4 style="margin-bottom: 1rem;">Minhas Solicitações de Alteração</h4>
+                <div id="minhas-solicitacoes-container">${SPINNER_HTML}</div>
+            </div>
+        </div>
+
         <div class="section-card" style="margin-top: 1.5rem;">
             <h4>Alterar Senha</h4>
             <form id="form-alterar-senha">
@@ -234,7 +293,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     <label for="nova-senha">Nova Senha</label>
                     <input type="password" id="nova-senha" required minlength="6">
                 </div>
-                  Critérios da Senha -->
                 <div class="password-criteria-container" style="margin-top: -0.5rem; margin-bottom: 1rem;">
                     <ul>
                         <li id="length-check-perfil">Pelo menos 6 caracteres</li>
@@ -294,6 +352,121 @@ document.addEventListener('DOMContentLoaded', () => {
         const cepInputEdit = document.getElementById('edit-cep');
         telInputEdit.addEventListener('input', (e) => { e.target.value = formatTelefone(e.target.value); });
         cepInputEdit.addEventListener('input', (e) => { e.target.value = formatCEP(e.target.value); });
+
+        // Máscara e submit da solicitação de alteração de dados sensíveis
+        const solCpfInput = document.getElementById('sol-cpf');
+        if (solCpfInput) {
+            solCpfInput.addEventListener('input', (e) => { e.target.value = formatCPF(e.target.value); });
+        }
+        const formSolicitacao = document.getElementById('form-solicitar-alteracao-sensivel');
+        if (formSolicitacao) {
+            formSolicitacao.addEventListener('submit', handleSolicitarAlteracaoSensivel);
+        }
+        carregarMinhasSolicitacoesAlteracao();
+    }
+
+    async function carregarMinhasSolicitacoesAlteracao() {
+        const container = document.getElementById('minhas-solicitacoes-container');
+        if (!container) return;
+        try {
+            const response = await fetchAuthenticated('/api/solicitacoes-alteracao/minhas');
+            if (!response || !response.ok) throw new Error('Falha ao buscar solicitações.');
+            const solicitacoes = await response.json();
+            if (!solicitacoes.length) {
+                container.innerHTML = '<p style="color: var(--cor-texto-secundario);">Você ainda não enviou solicitações de alteração de dados sensíveis.</p>';
+                return;
+            }
+            const rows = solicitacoes.map(s => {
+                const campos = [];
+                if (s.nomeSolicitado) campos.push(`Nome: ${s.nomeSolicitado}`);
+                if (s.nomeSocialSolicitado) campos.push(`Nome Social: ${s.nomeSocialSolicitado}`);
+                if (s.cpfSolicitado) campos.push(`CPF: ${formatCPF(s.cpfSolicitado)}`);
+                if (s.dataNascimentoSolicitada) campos.push(`Nascimento: ${new Date(s.dataNascimentoSolicitada + 'T00:00:00').toLocaleDateString('pt-BR')}`);
+                if (s.sexoSolicitado) campos.push(`Gênero: ${s.sexoSolicitado}`);
+                const dataCriacao = s.criadoEm ? new Date(s.criadoEm).toLocaleString('pt-BR') : 'N/A';
+                return `
+                    <tr>
+                        <td>${dataCriacao}</td>
+                        <td>${campos.join('<br>') || '-'}</td>
+                        <td><strong>${s.motivo}</strong><br><small>${s.justificativa}</small></td>
+                        <td><span class="badge ${s.status}">${s.status}</span></td>
+                        <td>${s.observacaoDiretor || (s.decididoPorNome ? `Decidido por ${s.decididoPorNome}` : 'Aguardando análise')}</td>
+                    </tr>`;
+            }).join('');
+            container.innerHTML = `
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Campos Solicitados</th>
+                                <th>Motivo / Justificativa</th>
+                                <th>Status</th>
+                                <th>Retorno da Diretoria</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>`;
+        } catch (err) {
+            console.error('Erro ao carregar solicitações:', err);
+            container.innerHTML = '<p>Erro ao carregar o histórico de solicitações.</p>';
+        }
+    }
+
+    async function handleSolicitarAlteracaoSensivel(event) {
+        event.preventDefault();
+        const nomeSolicitado = document.getElementById('sol-nome').value.trim() || null;
+        const nomeSocialSolicitado = document.getElementById('sol-nomeSocial').value.trim() || null;
+        const cpfLimpo = document.getElementById('sol-cpf').value.replace(/\D/g, '') || null;
+        const dataNascimentoSolicitada = document.getElementById('sol-dataNascimento').value || null;
+        const sexoSolicitado = document.getElementById('sol-sexo').value || null;
+        const motivo = document.getElementById('sol-motivo').value.trim();
+        const justificativa = document.getElementById('sol-justificativa').value.trim();
+        const errorDiv = document.getElementById('solicitacao-sensivel-error');
+        errorDiv.style.display = 'none';
+
+        if (!nomeSolicitado && !nomeSocialSolicitado && !cpfLimpo && !dataNascimentoSolicitada && !sexoSolicitado) {
+            showToast('Preencha pelo menos um campo sensível que deseja alterar.', 'error');
+            return;
+        }
+        if (!motivo || !justificativa) {
+            showToast('Informe o motivo e a justificativa detalhada.', 'error');
+            return;
+        }
+
+        const submitButton = event.target.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        submitButton.textContent = 'Enviando...';
+
+        try {
+            const response = await fetchAuthenticated('/api/solicitacoes-alteracao', {
+                method: 'POST',
+                body: JSON.stringify({
+                    nomeSolicitado,
+                    nomeSocialSolicitado,
+                    cpfSolicitado: cpfLimpo,
+                    dataNascimentoSolicitada,
+                    sexoSolicitado,
+                    motivo,
+                    justificativa
+                })
+            });
+
+            if (response && response.ok) {
+                showToast('Solicitação enviada para análise da diretoria!', 'success');
+                event.target.reset();
+                await carregarMinhasSolicitacoesAlteracao();
+            } else if (response) {
+                await handleApiError(response, 'solicitacao-sensivel-error');
+            }
+        } catch (err) {
+            console.error('Erro ao enviar solicitação sensível:', err);
+            showToast('Erro de rede ao enviar solicitação.', 'error');
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = 'Enviar Solicitação para Análise';
+        }
     }
 
     // Função para lidar com a atualização dos dados do paciente (endereço/telefone)
@@ -724,41 +897,67 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function showConfirmationModal(message, onConfirm) {
+    function showCancelConfirmationModal(message, onConfirm) {
         const modal = document.getElementById('confirmation-modal');
         const messageP = document.getElementById('modal-message');
         const btnConfirm = document.getElementById('modal-btn-confirm');
         const btnCancel = document.getElementById('modal-btn-cancel');
+        const reasonContainer = document.getElementById('modal-cancel-reason-container');
+        const motivoSelect = document.getElementById('cancel-motivo');
+        const justGroup = document.getElementById('cancel-justificativa-group');
+        const justTextarea = document.getElementById('cancel-justificativa');
+        const errorSpan = document.getElementById('cancel-modal-error');
 
-        if (!modal || !messageP || !btnConfirm || !btnCancel) {
-            console.error("Elementos do modal de confirmação não encontrados no HTML.");
-            // Fallback para o confirm nativo se o modal não estiver pronto
-            if (confirm(message)) {
-                onConfirm();
-            }
+        if (!modal || !messageP || !btnConfirm || !btnCancel || !reasonContainer || !motivoSelect) {
+            showToast('Modal de cancelamento indisponível.', 'error');
             return;
         }
 
         messageP.textContent = message;
-        modal.style.display = 'flex'; // Mostra o modal
+        reasonContainer.style.display = 'block';
+        motivoSelect.value = '';
+        justTextarea.value = '';
+        justGroup.style.display = 'none';
+        errorSpan.textContent = '';
+        modal.style.display = 'flex';
 
-        // Usa AbortController para remover listeners antigos e evitar múltiplas execuções
         const controller = new AbortController();
         const { signal } = controller;
 
         const cleanup = () => {
-            modal.style.display = 'none'; // Esconde o modal
-            controller.abort(); // Remove os listeners associados a este sinal
+            modal.style.display = 'none';
+            reasonContainer.style.display = 'none';
+            controller.abort();
         };
 
+        motivoSelect.addEventListener('change', () => {
+            errorSpan.textContent = '';
+            const isOutro = motivoSelect.value === 'OUTRO';
+            justGroup.style.display = isOutro ? 'block' : 'none';
+            if (isOutro) justTextarea.focus();
+        }, { signal });
+
         btnConfirm.addEventListener('click', () => {
-            onConfirm(); // Executa a ação de confirmação passada como argumento
+            const motivo = motivoSelect.value.trim();
+            const justificativa = justTextarea.value.trim();
+
+            if (!motivo) {
+                errorSpan.textContent = 'Selecione um motivo para cancelar a consulta.';
+                motivoSelect.focus();
+                return;
+            }
+            if (motivo === 'OUTRO' && !justificativa) {
+                errorSpan.textContent = 'Informe a justificativa ao selecionar "Outro".';
+                justTextarea.focus();
+                return;
+            }
+
+            onConfirm({ motivo, justificativa: justificativa || null });
             cleanup();
-        }, { signal }); // Associa o listener ao sinal
+        }, { signal });
 
         btnCancel.addEventListener('click', cleanup, { signal });
 
-        // Permite fechar clicando fora do conteúdo do modal
         modal.addEventListener('click', (e) => {
             if (e.target === modal) {
                 cleanup();
@@ -822,12 +1021,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     const especialidadeFormatada = ag.medico.especialidade ? ag.medico.especialidade.replace(/_/g, ' ') : 'N/A';
                     const nomeUnidade = ag.medico.nomeUnidade || 'Unidade não informada';
                     const statusFormatado = ag.status.replace(/_/g, ' '); // Formata status como "NAO COMPARECEU"
+                    const motivoHtml = ag.status === 'CANCELADO' && ag.motivoCancelamento
+                        ? `<br><small>Motivo: ${ag.motivoCancelamento}${ag.justificativaCancelamento ? ' — ' + ag.justificativaCancelamento : ''}</small>`
+                        : '';
                     html += `
                     <div class="history-card status-${ag.status}">
                         <div class="history-card-header">
                             <strong>${new Date(ag.dataHora).toLocaleDateString('pt-BR', { year: 'numeric', month: 'long', day: 'numeric' })}</strong><br>
                             <small>Médico(a): ${ag.medico.nome} (${especialidadeFormatada})</small><br>
-                            <small>Local: ${nomeUnidade}</small>
+                            <small>Local: ${nomeUnidade}</small>${motivoHtml}
                         </div>
                          <div class="history-card-footer">
                             <span class="badge status-${ag.status}">${statusFormatado}</span>
@@ -848,17 +1050,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     async function handleCancelarAgendamento(agendamentoId) {
-        showConfirmationModal('Tem certeza que deseja cancelar este agendamento?', async () => {
+        showCancelConfirmationModal('Informe o motivo do cancelamento desta consulta:', async ({ motivo, justificativa }) => {
             try {
-                // Chama o endpoint específico para cancelamento pelo paciente
-                const response = await fetchAuthenticated(`/api/agendamentos/${agendamentoId}/cancelar`, { method: 'PUT' });
+                const response = await fetchAuthenticated(`/api/agendamentos/${agendamentoId}/cancelar`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ motivo, justificativa })
+                });
 
                 if (response && response.ok) {
                     showToast('Agendamento cancelado com sucesso!', 'success');
-                    await renderMeusAgendamentos(); // Atualiza a lista
+                    await renderMeusAgendamentos();
                 } else if (response) {
-                    // Trata erros específicos da API (ex: agendamento já passou, não pode cancelar)
-                    await handleApiError(response, null); // Mostra erro via Toast
+                    await handleApiError(response, null);
                 } else {
                     showToast('Sua sessão pode ter expirado. Tente novamente.', 'error');
                 }

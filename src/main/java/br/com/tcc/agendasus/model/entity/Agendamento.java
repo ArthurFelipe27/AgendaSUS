@@ -53,6 +53,12 @@ public class Agendamento {
     @Column(nullable = false)
     private StatusAgendamento status;
 
+    @Column(name = "motivo_cancelamento", length = 120)
+    private String motivoCancelamento;
+
+    @Column(name = "justificativa_cancelamento", columnDefinition = "TEXT")
+    private String justificativaCancelamento;
+
     @Column(name = "criado_em", nullable = false, updatable = false)
     private LocalDateTime criadoEm;
 

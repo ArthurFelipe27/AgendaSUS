@@ -6,74 +6,6 @@ const COOKIE_CONSENT_KEY = 'agendasus_cookie_consent';
 const conteudosPorId = new Map();
 let ultimoElementoFocadoModal = null;
 
-// Fallback local alinhado ao enum real TipoConteudo (ARTIGO, NOTICIA, OUTRO)
-const mockConteudos = [
-    {
-        id: 1,
-        titulo: 'Campanha Nacional de Vacinação contra a Influenza',
-        descricao: 'Todas as Unidades Básicas de Saúde estão aplicando a vacina contra a gripe.\n\nO foco inicial são idosos, gestantes, crianças e profissionais da saúde. Leve documento oficial com foto e caderneta de vacinação.',
-        tipo: 'ARTIGO',
-        dataPublicacao: '2026-04-18T10:00:00',
-        autor: 'Ministério da Saúde'
-    },
-    {
-        id: 2,
-        titulo: 'Prevenção contra a Dengue no período de chuvas',
-        descricao: 'A Vigilância Sanitária reforça o mutirão de orientação nos bairros.\n\nReceba os agentes de endemias, tampe caixas d’água e elimine recipientes com água parada no quintal.',
-        tipo: 'ARTIGO',
-        dataPublicacao: '2026-04-15T08:00:00',
-        autor: 'Vigilância Sanitária'
-    },
-    {
-        id: 3,
-        titulo: 'Multivacinação para Crianças e Adolescentes',
-        descricao: 'Atualize a caderneta de vacinação de crianças e adolescentes.\n\nVacinas contra Pólio, Sarampo e HPV estão disponíveis nas UBS com atendimento em horário estendido.',
-        tipo: 'ARTIGO',
-        dataPublicacao: '2026-04-10T14:00:00',
-        autor: 'Secretaria de Saúde'
-    },
-    {
-        id: 4,
-        titulo: 'Agendamento digital integrado nas Unidades Básicas',
-        descricao: 'O AgendaSUS permite acompanhar horários disponíveis e solicitar consultas diretamente pelo portal do paciente com confirmação online.\n\nApós o cadastro, escolha a especialidade e a unidade de saúde mais próxima.',
-        tipo: 'NOTICIA',
-        dataPublicacao: '2026-04-19T14:30:00',
-        autor: 'Gestão AgendaSUS'
-    },
-    {
-        id: 5,
-        titulo: 'Farmácia Popular amplia lista de medicamentos gratuitos',
-        descricao: 'Novos medicamentos de uso contínuo passam a integrar o rol gratuito do Programa Farmácia Popular.\n\nApresente receita médica válida e documento oficial com foto em qualquer unidade credenciada.',
-        tipo: 'NOTICIA',
-        dataPublicacao: '2026-04-17T09:00:00',
-        autor: 'Ministério da Saúde'
-    },
-    {
-        id: 6,
-        titulo: 'UBS Central passa a atender em horário estendido até 21h',
-        descricao: 'Para ampliar o acesso de trabalhadores, a UBS Central oferece novo turno para consultas agendadas, acolhimento e aplicação de vacinas.',
-        tipo: 'NOTICIA',
-        dataPublicacao: '2026-04-16T11:00:00',
-        autor: 'Diretoria Regional'
-    },
-    {
-        id: 7,
-        titulo: 'Manutenção programada do sistema no final de semana',
-        descricao: 'O portal AgendaSUS passará por atualização técnica das 00h às 04h.\n\nDurante esse período, novos agendamentos ficarão temporariamente indisponíveis.',
-        tipo: 'OUTRO',
-        dataPublicacao: '2026-04-19T09:00:00',
-        autor: 'Suporte Técnico'
-    },
-    {
-        id: 8,
-        titulo: 'Atualização de estoque de vacina BCG na região Norte',
-        descricao: 'Enquanto ocorre o reabastecimento logístico na UBS Norte, a aplicação da vacina BCG está direcionada para a UBS Leste.',
-        tipo: 'OUTRO',
-        dataPublicacao: '2026-04-20T07:00:00',
-        autor: 'Diretoria UBS Norte'
-    }
-];
-
 function escapeHtml(texto) {
     return String(texto ?? '')
         .replace(/&/g, '&amp;')
@@ -332,7 +264,7 @@ function renderizarDestaqueHero(destaque) {
     `;
 }
 
-function renderizarConteudos(conteudos) {
+function renderizarConteudos(conteudos, { erroCarregamento = false } = {}) {
     conteudosPorId.clear();
     const ordenados = ordenarPorDataRecente(Array.isArray(conteudos) ? conteudos : []).map((item, idx) => {
         const chave = obterChaveConteudo(item, idx);
@@ -352,7 +284,14 @@ function renderizarConteudos(conteudos) {
         return t === 'OUTRO' || t === 'AVISO';
     });
 
-    // 1. Destaque Hero: nunca fica preso no skeleton quando há qualquer conteúdo publicado
+    const mensagemVaziaCampanhas = erroCarregamento
+        ? 'Não foi possível carregar as campanhas e artigos oficiais no momento. Tente novamente em instantes.'
+        : 'Nenhuma campanha ou artigo publicado no momento.';
+    const mensagemVaziaNoticias = erroCarregamento
+        ? 'Não foi possível carregar as notícias oficiais no momento. Tente novamente em instantes.'
+        : 'Nenhuma notícia publicada no momento.';
+
+    // 1. Destaque Hero: nunca fica preso no skeleton quando há qualquer conteúdo publicado ou estado vazio
     const destaqueHero = campanhas[0] || noticias[0] || avisos[0] || null;
     renderizarDestaqueHero(destaqueHero);
 
@@ -362,7 +301,7 @@ function renderizarConteudos(conteudos) {
         if (campanhas.length === 0) {
             campanhasGrid.innerHTML = `
                 <div class="portal-empty-state">
-                    Nenhum artigo ou campanha publicada no momento. Confira as últimas notícias abaixo.
+                    ${mensagemVaziaCampanhas}
                 </div>
             `;
         } else {
@@ -427,7 +366,7 @@ function renderizarConteudos(conteudos) {
         if (noticias.length === 0) {
             noticiasGrid.innerHTML = `
                 <div class="portal-empty-state">
-                    Nenhuma notícia publicada no momento.
+                    ${mensagemVaziaNoticias}
                 </div>
             `;
         } else {
@@ -459,18 +398,18 @@ async function carregarPortal() {
         const response = await fetch(API_URL);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
-
-        if (Array.isArray(data) && data.length > 0) {
-            renderizarConteudos(data);
-        } else {
-            renderizarConteudos(mockConteudos);
-        }
+        renderizarConteudos(Array.isArray(data) ? data : []);
     } catch (error) {
-        console.warn('API pública indisponível ou sem resposta. Exibindo conteúdos de fallback.', error);
-        renderizarConteudos(mockConteudos);
+        console.error('Erro ao carregar conteúdos públicos da API:', error);
+        renderizarConteudos([], { erroCarregamento: true });
     } finally {
-        if (loadingState) loadingState.classList.add('is-hidden');
-        if (conteudoPrincipal) conteudoPrincipal.classList.remove('is-hidden');
+        if (loadingState) {
+            loadingState.classList.add('is-hidden');
+            loadingState.hidden = true;
+        }
+        if (conteudoPrincipal) {
+            conteudoPrincipal.classList.remove('is-hidden');
+        }
     }
 }
 

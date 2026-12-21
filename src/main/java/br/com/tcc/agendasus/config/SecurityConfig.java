@@ -50,6 +50,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/unidades-saude").hasRole("DIRETOR")
                         .requestMatchers(HttpMethod.GET, "/api/agendamentos/todos").hasRole("DIRETOR")
                         .requestMatchers(HttpMethod.GET, "/api/conteudo/admin/todos").hasRole("DIRETOR")
+                        .requestMatchers(HttpMethod.GET, "/api/solicitacoes-alteracao").hasRole("DIRETOR")
+                        .requestMatchers(HttpMethod.PUT, "/api/solicitacoes-alteracao/{id:\\d+}/decidir").hasRole("DIRETOR")
+                        .requestMatchers(HttpMethod.GET, "/api/auditoria").hasRole("DIRETOR")
                         
                         // --- Endpoints de Conteúdo para Médico e Diretor ---
                         .requestMatchers(HttpMethod.POST, "/api/conteudo/admin").hasAnyRole("MEDICO", "DIRETOR")
@@ -67,6 +70,8 @@ public class SecurityConfig {
                         // --- Endpoints de Paciente ---
                         .requestMatchers(HttpMethod.POST, "/api/agendamentos").hasRole("PACIENTE")
                         .requestMatchers(HttpMethod.PUT, "/api/agendamentos/{id:\\d+}/cancelar").hasRole("PACIENTE")
+                        .requestMatchers(HttpMethod.POST, "/api/solicitacoes-alteracao").hasRole("PACIENTE")
+                        .requestMatchers(HttpMethod.GET, "/api/solicitacoes-alteracao/minhas").hasRole("PACIENTE")
                         
                         // --- Endpoints para múltiplos perfis (Médico E Diretor) ---
                         .requestMatchers(HttpMethod.GET, "/api/agendamentos/{id:\\d+}/prontuario").hasAnyRole("MEDICO", "DIRETOR")

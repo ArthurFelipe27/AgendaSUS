@@ -34,6 +34,24 @@
     <div id="confirmation-modal" class="modal-overlay" style="display: none;">
         <div class="modal-content">
             <p id="modal-message"></p>
+            <div id="modal-cancel-reason-container" style="display: none; padding: 0 2rem; text-align: left;">
+                <div class="input-group" style="margin-bottom: 1rem;">
+                    <label for="cancel-motivo">Motivo do cancelamento</label>
+                    <select id="cancel-motivo">
+                        <option value="">Selecione um motivo...</option>
+                        <option value="Imprevisto de saúde">Imprevisto de saúde</option>
+                        <option value="Conflito de horário">Conflito de horário</option>
+                        <option value="Melhora do quadro clínico">Melhora do quadro clínico</option>
+                        <option value="Distância ou dificuldade de deslocamento">Distância ou dificuldade de deslocamento</option>
+                        <option value="OUTRO">Outro</option>
+                    </select>
+                </div>
+                <div class="input-group" id="cancel-justificativa-group" style="display: none; margin-bottom: 0.75rem;">
+                    <label for="cancel-justificativa">Justificativa (obrigatório para "Outro")</label>
+                    <textarea id="cancel-justificativa" rows="3" placeholder="Descreva o motivo do cancelamento..."></textarea>
+                </div>
+                <span id="cancel-modal-error" class="validation-message"></span>
+            </div>
             <div class="modal-actions">
                 <button id="modal-btn-cancel" class="btn btn-secondary">Voltar</button>
                 <button id="modal-btn-confirm" class="btn btn-danger">Confirmar Cancelamento</button>

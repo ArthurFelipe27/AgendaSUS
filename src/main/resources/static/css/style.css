@@ -610,7 +610,8 @@ a:hover {
 }
 
 .badge.status-PENDENTE,
-.badge.RASCUNHO {
+.badge.RASCUNHO,
+.badge.PENDENTE {
     background-color: #ffedd5;
     color: #9a3412;
 }
@@ -621,13 +622,15 @@ a:hover {
 }
 
 .badge.status-ATENDIDO,
-.badge.PUBLICADO {
+.badge.PUBLICADO,
+.badge.APROVADA {
     background-color: #d1fae5;
     color: #065f46;
 }
 
 .badge.status-CANCELADO,
-.badge.DESATIVADO {
+.badge.DESATIVADO,
+.badge.REJEITADA {
     background-color: #fee2e2;
     color: #991b1b;
 }

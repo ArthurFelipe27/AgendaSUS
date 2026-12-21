@@ -9,6 +9,7 @@ import org.hibernate.validator.constraints.br.CPF;
 
 import br.com.tcc.agendasus.model.entity.Agendamento;
 import br.com.tcc.agendasus.model.entity.Atestado;
+import br.com.tcc.agendasus.model.entity.AuditoriaEvento;
 import br.com.tcc.agendasus.model.entity.Conteudo;
 import br.com.tcc.agendasus.model.entity.Diretor;
 import br.com.tcc.agendasus.model.entity.Exame;
@@ -16,12 +17,14 @@ import br.com.tcc.agendasus.model.entity.FichaMedica;
 import br.com.tcc.agendasus.model.entity.Medico;
 import br.com.tcc.agendasus.model.entity.Paciente;
 import br.com.tcc.agendasus.model.entity.Prescricao;
+import br.com.tcc.agendasus.model.entity.SolicitacaoAlteracaoDados;
 import br.com.tcc.agendasus.model.entity.UnidadeDeSaude;
 import br.com.tcc.agendasus.model.entity.Usuario;
 import br.com.tcc.agendasus.model.enums.Role;
 import br.com.tcc.agendasus.model.enums.Sexo;
 import br.com.tcc.agendasus.model.enums.StatusAgendamento;
 import br.com.tcc.agendasus.model.enums.StatusConteudo;
+import br.com.tcc.agendasus.model.enums.StatusSolicitacaoAlteracao;
 import br.com.tcc.agendasus.model.enums.TipoConteudo;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
@@ -150,11 +153,19 @@ public class DTOs {
 
     }
 
+    public record CancelarAgendamentoDTO(
+            @NotBlank(message = "Selecione um motivo para o cancelamento.") String motivo,
+            String justificativa) {
+
+    }
+
     public record FinalizarConsultaDTO(String evolucaoMedica, String prescricao, List<String> exames, Integer diasDeRepouso) {
 
     }
 
-    public record AgendamentoResponseDTO(Long id, LocalDateTime dataHora, StatusAgendamento status, InfoPacienteDTO paciente, InfoMedicoDTO medico) {
+    public record AgendamentoResponseDTO(Long id, LocalDateTime dataHora, StatusAgendamento status,
+            InfoPacienteDTO paciente, InfoMedicoDTO medico,
+            String motivoCancelamento, String justificativaCancelamento) {
 
         public record InfoPacienteDTO(Long id, String nome) {
 
@@ -173,7 +184,9 @@ public class DTOs {
                             agendamento.getMedico().getEspecialidade(),
                             Optional.ofNullable(agendamento.getMedico().getUnidade()).map(UnidadeDeSaude::getNome).orElse("N/A"),
                             Optional.ofNullable(agendamento.getMedico().getUnidade()).map(UnidadeDeSaude::getEndereco).orElse("Endereço não informado")
-                    ));
+                    ),
+                    agendamento.getMotivoCancelamento(),
+                    agendamento.getJustificativaCancelamento());
         }
     }
 
@@ -337,6 +350,102 @@ public class DTOs {
         public FichaMedicaResponseDTO(FichaMedica ficha) {
             this(ficha.getId(), ficha.getSintomas(), ficha.getDiasSintomas(), ficha.getAlergias(), ficha.getCirurgias(), ficha.getEvolucaoMedica(),
                     new AgendamentoResponseDTO.InfoPacienteDTO(ficha.getPaciente().getIdUsuario(), ficha.getPaciente().getUsuario().getNome()));
+        }
+    }
+
+    // Solicitações de Alteração de Dados Sensíveis & Auditoria Leve
+    public record SolicitacaoAlteracaoCadastroDTO(
+            String nomeSolicitado,
+            String nomeSocialSolicitado,
+            String cpfSolicitado,
+            LocalDate dataNascimentoSolicitada,
+            Sexo sexoSolicitado,
+            @NotBlank(message = "Informe o motivo da solicitação.") String motivo,
+            @NotBlank(message = "Informe a justificativa detalhada.") String justificativa) {
+
+    }
+
+    public record DecisaoSolicitacaoDTO(
+            @NotNull(message = "Informe se a solicitação será aprovada ou rejeitada.") Boolean aprovar,
+            String observacao) {
+
+    }
+
+    public record SolicitacaoAlteracaoResponseDTO(
+            Long id,
+            StatusSolicitacaoAlteracao status,
+            String motivo,
+            String justificativa,
+            String observacaoDiretor,
+            LocalDateTime criadoEm,
+            LocalDateTime decididoEm,
+            Long pacienteId,
+            String pacienteNomeAtual,
+            String pacienteEmail,
+            String pacienteCpfAtual,
+            String pacienteNomeSocialAtual,
+            LocalDate pacienteDataNascimentoAtual,
+            Sexo pacienteSexoAtual,
+            String nomeSolicitado,
+            String nomeSocialSolicitado,
+            String cpfSolicitado,
+            LocalDate dataNascimentoSolicitada,
+            Sexo sexoSolicitado,
+            String decididoPorNome) {
+
+        public SolicitacaoAlteracaoResponseDTO(SolicitacaoAlteracaoDados s) {
+            this(
+                    s.getId(),
+                    s.getStatus(),
+                    s.getMotivo(),
+                    s.getJustificativa(),
+                    s.getObservacaoDiretor(),
+                    s.getCriadoEm(),
+                    s.getDecididoEm(),
+                    s.getPaciente().getIdUsuario(),
+                    s.getPaciente().getUsuario().getNome(),
+                    s.getPaciente().getUsuario().getEmail(),
+                    s.getPaciente().getUsuario().getCpf(),
+                    s.getPaciente().getNomeSocial(),
+                    s.getPaciente().getDataNascimento(),
+                    s.getPaciente().getSexo(),
+                    s.getNomeSolicitado(),
+                    s.getNomeSocialSolicitado(),
+                    s.getCpfSolicitado(),
+                    s.getDataNascimentoSolicitada(),
+                    s.getSexoSolicitado(),
+                    s.getDecididoPor() != null ? s.getDecididoPor().getNome() : null
+            );
+        }
+    }
+
+    public record AuditoriaEventoResponseDTO(
+            Long id,
+            String tipoEvento,
+            String entidade,
+            Long entidadeId,
+            String solicitanteNome,
+            String solicitanteEmail,
+            String decisorNome,
+            String decisorEmail,
+            String camposAlterados,
+            String justificativa,
+            LocalDateTime criadoEm) {
+
+        public AuditoriaEventoResponseDTO(AuditoriaEvento e) {
+            this(
+                    e.getId(),
+                    e.getTipoEvento(),
+                    e.getEntidade(),
+                    e.getEntidadeId(),
+                    e.getSolicitanteNome(),
+                    e.getSolicitanteEmail(),
+                    e.getDecisorNome(),
+                    e.getDecisorEmail(),
+                    e.getCamposAlterados(),
+                    e.getJustificativa(),
+                    e.getCriadoEm()
+            );
         }
     }
 }

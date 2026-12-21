@@ -51,6 +51,14 @@ document.addEventListener('DOMContentLoaded', () => {
                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clipboard-check"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>
                     <span>Gerenciar Conteúdo</span>
                 </div>
+                <div class="dashboard-card admin" id="card-solicitacoes-dados">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                    <span>Solicitações Sensíveis</span>
+                </div>
+                <div class="dashboard-card admin" id="card-auditoria">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                    <span>Auditoria</span>
+                </div>
                 <div class="dashboard-card" id="card-meu-perfil">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
                     <span>Meu Perfil</span>
@@ -67,7 +75,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('card-gerenciar-medicos').addEventListener('click', renderGerenciadorDeMedicos);
         document.getElementById('card-gerenciar-usuarios').addEventListener('click', renderGerenciadorDeUsuarios);
         document.getElementById('card-gerenciar-conteudo').addEventListener('click', renderGerenciadorDeConteudo);
-        document.getElementById('card-meu-perfil').addEventListener('click', renderMeuPerfil); // Atualizado
+        document.getElementById('card-solicitacoes-dados').addEventListener('click', renderSolicitacoesDadosSensiveis);
+        document.getElementById('card-auditoria').addEventListener('click', renderAuditoriaSistema);
+        document.getElementById('card-meu-perfil').addEventListener('click', renderMeuPerfil);
         document.getElementById('card-noticias').addEventListener('click', () => {
             document.getElementById('diretor-content-dinamico').innerHTML = `
                 <div class="section-card">
@@ -487,7 +497,6 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="section-card">
                 <div class="admin-section-header">
                     <h4>Usuários do Sistema</h4>
-                      Filtro de Status -->
                     <div class="filter-group" style="margin-left: auto; min-width: 150px;">
                         <label for="filtro-status-usuario" style="margin-bottom: 0.25rem; font-size: 0.8rem;">Filtrar por Status</label>
                         <select id="filtro-status-usuario">
@@ -770,7 +779,6 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             <div id="perfil-info-admin" class="document-item">
                  <p><strong>Nome:</strong> <span id="display-nome-admin">${usuario.nome || 'N/A'}</span> <button class="btn btn-secondary btn-sm" id="btn-editar-nome-admin" style="margin-left: 1rem;">Editar Nome</button></p>
-                  Formulário de Edição de Nome (oculto) -->
                 <form id="form-editar-nome-admin" style="display: none; margin-top: 0.5rem; margin-bottom: 1rem; padding: 1rem; background-color: #f8f9fa; border-radius: 0.5rem; border: 1px solid var(--cor-borda);">
                      <div id="nome-edit-error-admin" class="error-message" style="display:none; margin-bottom: 0.5rem;"></div>
                     <div class="input-group" style="margin-bottom: 0.5rem;">
@@ -788,7 +796,6 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         </div>
 
-         Seção de Alterar Senha -->
         <div class="section-card" style="margin-top: 1.5rem;">
             <h4>Alterar Senha</h4>
             <form id="form-alterar-senha-admin">
@@ -1027,6 +1034,200 @@ document.addEventListener('DOMContentLoaded', () => {
         modal.addEventListener('click', (e) => { if (e.target === modal) cleanup(); }, { signal }); // Fechar clicando fora
     }
 
+
+    // --- Fila de Solicitações de Alteração de Dados Sensíveis ---
+
+    async function renderSolicitacoesDadosSensiveis() {
+        const adminContent = document.getElementById('diretor-content-dinamico');
+        adminContent.innerHTML = `
+            <div class="section-card">
+                <div class="admin-section-header">
+                    <h4>Solicitações de Alteração de Dados Sensíveis</h4>
+                    <div class="filter-group" style="margin-left: auto; min-width: 180px;">
+                        <label for="filtro-status-solicitacao" style="margin-bottom: 0.25rem; font-size: 0.8rem;">Filtrar por Status</label>
+                        <select id="filtro-status-solicitacao">
+                            <option value="PENDENTE" selected>Pendentes</option>
+                            <option value="">Todas</option>
+                            <option value="APROVADA">Aprovadas</option>
+                            <option value="REJEITADA">Rejeitadas</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="lista-solicitacoes-sensiveis">${SPINNER_HTML}</div>
+            </div>
+        `;
+
+        const filtroSelect = document.getElementById('filtro-status-solicitacao');
+        filtroSelect.addEventListener('change', () => carregarSolicitacoesSensiveis(filtroSelect.value));
+        await carregarSolicitacoesSensiveis(filtroSelect.value);
+    }
+
+    async function carregarSolicitacoesSensiveis(statusFiltro) {
+        const container = document.getElementById('lista-solicitacoes-sensiveis');
+        if (!container) return;
+        container.innerHTML = SPINNER_HTML;
+
+        try {
+            const url = statusFiltro
+                ? `/api/solicitacoes-alteracao?status=${encodeURIComponent(statusFiltro)}`
+                : '/api/solicitacoes-alteracao';
+            const response = await fetchAuthenticated(url);
+            if (!response || !response.ok) throw new Error('Falha ao carregar solicitações.');
+            const solicitacoes = await response.json();
+
+            if (!solicitacoes.length) {
+                container.innerHTML = '<p style="color: var(--cor-texto-secundario);">Nenhuma solicitação encontrada para o filtro selecionado.</p>';
+                return;
+            }
+
+            const rows = solicitacoes.map(s => {
+                const diffs = [];
+                if (s.nomeSolicitado) diffs.push(`<strong>Nome:</strong> ${s.pacienteNomeAtual} &rarr; ${s.nomeSolicitado}`);
+                if (s.nomeSocialSolicitado) diffs.push(`<strong>Nome Social:</strong> ${s.pacienteNomeSocialAtual || '(vazio)'} &rarr; ${s.nomeSocialSolicitado}`);
+                if (s.cpfSolicitado) diffs.push(`<strong>CPF:</strong> ${formatCPF(s.pacienteCpfAtual)} &rarr; ${formatCPF(s.cpfSolicitado)}`);
+                if (s.dataNascimentoSolicitada) {
+                    const atual = s.pacienteDataNascimentoAtual ? new Date(s.pacienteDataNascimentoAtual + 'T00:00:00').toLocaleDateString('pt-BR') : '(vazio)';
+                    const nova = new Date(s.dataNascimentoSolicitada + 'T00:00:00').toLocaleDateString('pt-BR');
+                    diffs.push(`<strong>Nascimento:</strong> ${atual} &rarr; ${nova}`);
+                }
+                if (s.sexoSolicitado) diffs.push(`<strong>Gênero:</strong> ${s.pacienteSexoAtual || '(vazio)'} &rarr; ${s.sexoSolicitado}`);
+
+                const dataCriacao = s.criadoEm ? new Date(s.criadoEm).toLocaleString('pt-BR') : 'N/A';
+                const acoesHtml = s.status === 'PENDENTE'
+                    ? `
+                        <div style="display: flex; flex-direction: column; gap: 0.4rem; min-width: 180px;">
+                            <input type="text" class="obs-diretor-input" data-id="${s.id}" placeholder="Observação (opcional)" style="padding: 0.4rem 0.6rem; border: 1px solid var(--cor-borda); border-radius: 0.4rem; font-size: 0.85rem;">
+                            <div style="display: flex; gap: 0.4rem;">
+                                <button type="button" class="btn btn-success btn-sm btn-decidir-solicitacao" data-id="${s.id}" data-aprovar="true">Aprovar</button>
+                                <button type="button" class="btn btn-danger btn-sm btn-decidir-solicitacao" data-id="${s.id}" data-aprovar="false">Rejeitar</button>
+                            </div>
+                        </div>`
+                    : `<small>${s.decididoPorNome ? `Por ${s.decididoPorNome}` : '-'}${s.observacaoDiretor ? `<br>${s.observacaoDiretor}` : ''}</small>`;
+
+                return `
+                    <tr>
+                        <td><strong>${s.pacienteNomeAtual}</strong><br><small>${s.pacienteEmail}</small><br><small>${dataCriacao}</small></td>
+                        <td>${diffs.join('<br>') || '-'}</td>
+                        <td><strong>${s.motivo}</strong><br><small>${s.justificativa}</small></td>
+                        <td><span class="badge ${s.status}">${s.status}</span></td>
+                        <td>${acoesHtml}</td>
+                    </tr>`;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Paciente / Data</th>
+                                <th>Alterações Solicitadas</th>
+                                <th>Motivo / Justificativa</th>
+                                <th>Status</th>
+                                <th>Decisão</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>`;
+
+            container.querySelectorAll('.btn-decidir-solicitacao').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const id = btn.dataset.id;
+                    const aprovar = btn.dataset.aprovar === 'true';
+                    const obsInput = container.querySelector(`.obs-diretor-input[data-id="${id}"]`);
+                    const observacao = obsInput ? obsInput.value.trim() : '';
+                    await handleDecidirSolicitacao(id, aprovar, observacao);
+                });
+            });
+        } catch (err) {
+            console.error('Erro ao carregar solicitações sensíveis:', err);
+            container.innerHTML = '<p>Erro ao carregar solicitações de alteração sensível.</p>';
+        }
+    }
+
+    async function handleDecidirSolicitacao(id, aprovar, observacao) {
+        try {
+            const response = await fetchAuthenticated(`/api/solicitacoes-alteracao/${id}/decidir`, {
+                method: 'PUT',
+                body: JSON.stringify({ aprovar, observacao: observacao || null })
+            });
+            if (response && response.ok) {
+                showToast(aprovar ? 'Solicitação aprovada e dados atualizados!' : 'Solicitação rejeitada.', 'success');
+                const filtro = document.getElementById('filtro-status-solicitacao')?.value ?? 'PENDENTE';
+                await carregarSolicitacoesSensiveis(filtro);
+            } else if (response) {
+                await handleApiError(response, null);
+            }
+        } catch (err) {
+            console.error('Erro ao decidir solicitação:', err);
+            showToast('Erro de rede ao processar decisão.', 'error');
+        }
+    }
+
+    // --- Visão de Auditoria Leve ---
+
+    async function renderAuditoriaSistema() {
+        const adminContent = document.getElementById('diretor-content-dinamico');
+        adminContent.innerHTML = `
+            <div class="section-card">
+                <div class="admin-section-header">
+                    <h4>Auditoria de Eventos Críticos</h4>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-atualizar-auditoria">Atualizar</button>
+                </div>
+                <div id="lista-auditoria-container">${SPINNER_HTML}</div>
+            </div>
+        `;
+        document.getElementById('btn-atualizar-auditoria').addEventListener('click', carregarAuditoriaEventos);
+        await carregarAuditoriaEventos();
+    }
+
+    async function carregarAuditoriaEventos() {
+        const container = document.getElementById('lista-auditoria-container');
+        if (!container) return;
+        container.innerHTML = SPINNER_HTML;
+        try {
+            const response = await fetchAuthenticated('/api/auditoria');
+            if (!response || !response.ok) throw new Error('Falha ao buscar auditoria.');
+            const eventos = await response.json();
+            if (!eventos.length) {
+                container.innerHTML = '<p style="color: var(--cor-texto-secundario);">Nenhum evento de auditoria registrado ainda.</p>';
+                return;
+            }
+            const rows = eventos.map(ev => {
+                const dataHora = ev.criadoEm ? new Date(ev.criadoEm).toLocaleString('pt-BR') : 'N/A';
+                const solicitante = ev.solicitanteNome ? `${ev.solicitanteNome}<br><small>${ev.solicitanteEmail || ''}</small>` : '-';
+                const decisor = ev.decisorNome ? `${ev.decisorNome}<br><small>${ev.decisorEmail || ''}</small>` : '-';
+                return `
+                    <tr>
+                        <td>${dataHora}</td>
+                        <td><strong>${ev.tipoEvento}</strong><br><small>${ev.entidade} #${ev.entidadeId ?? '-'}</small></td>
+                        <td>${solicitante}</td>
+                        <td>${decisor}</td>
+                        <td>${ev.camposAlterados || '-'}</td>
+                        <td>${ev.justificativa || '-'}</td>
+                    </tr>`;
+            }).join('');
+            container.innerHTML = `
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Data/Hora</th>
+                                <th>Evento</th>
+                                <th>Solicitante</th>
+                                <th>Decisor</th>
+                                <th>Campos Alterados</th>
+                                <th>Justificativa</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>`;
+        } catch (err) {
+            console.error('Erro ao carregar auditoria:', err);
+            container.innerHTML = '<p>Erro ao carregar registros de auditoria.</p>';
+        }
+    }
 
     // Inicia a execução do dashboard
     initDiretorDashboard();
