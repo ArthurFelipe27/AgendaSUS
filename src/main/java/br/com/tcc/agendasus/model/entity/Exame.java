@@ -3,8 +3,11 @@ package br.com.tcc.agendasus.model.entity;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import br.com.tcc.agendasus.model.enums.StatusExame;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -53,11 +56,25 @@ public class Exame {
     @Column(name = "data_realizacao", nullable = false)
     private LocalDate dataRealizacao;
 
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private StatusExame status = StatusExame.SOLICITADO;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_unidade_agendada")
+    private UnidadeDeSaude unidadeAgendada;
+
+    @Column(name = "data_hora_agendada")
+    private LocalDateTime dataHoraAgendada;
+
     @Column(name = "criado_em", nullable = false, updatable = false)
     private LocalDateTime criadoEm;
 
     @PrePersist
     protected void onCreate() {
         criadoEm = LocalDateTime.now();
+        if (status == null) {
+            status = StatusExame.SOLICITADO;
+        }
     }
 }

@@ -61,6 +61,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                     <span>Meus Agendamentos</span>
                 </div>
+                <div class="dashboard-card" id="card-meus-exames">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"></path><path d="M10 3v5.5L5.2 17.6A2 2 0 0 0 7 20.5h10a2 2 0 0 0 1.8-2.9L14 8.5V3"></path><path d="M8.5 14h7"></path></svg>
+                    <span>Meus Exames</span>
+                </div>
+                <div class="dashboard-card" id="card-agendar-exame">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M12 14v4"></path><path d="M10 16h4"></path></svg>
+                    <span>Agendar Exame</span>
+                </div>
                 <div class="dashboard-card" id="card-meu-perfil">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                     <span>Meu Perfil</span>
@@ -76,6 +84,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.getElementById('card-agendar').addEventListener('click', renderTelaDeAgendamento);
         document.getElementById('card-meus-agendamentos').addEventListener('click', renderMeusAgendamentos);
+        document.getElementById('card-meus-exames').addEventListener('click', renderMeusExames);
+        document.getElementById('card-agendar-exame').addEventListener('click', () => renderAgendarExame());
         document.getElementById('card-meu-perfil').addEventListener('click', renderMeuPerfil); // Chama a função atualizada
         document.getElementById('card-ajuda').addEventListener('click', renderCentralDeAjuda);
 
@@ -1132,6 +1142,507 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error('Erro ao buscar detalhes da consulta:', err);
             showToast('Erro ao carregar detalhes da consulta. Tente novamente.', 'error');
             container.innerHTML = ''; // Limpa em caso de erro
+        }
+    }
+
+    // --- Meus Exames (Listagem + Impressão Institucional SUS) ---
+
+    const TIPOS_EXAMES_UBS = [
+        'Hemograma Completo',
+        'Glicemia de Jejum',
+        'Colesterol Total e Frações',
+        'Ureia e Creatinina',
+        'Exame de Urina (EAS)',
+        'Eletrocardiograma (ECG)',
+        'Raio-X do Tórax',
+        'Ultrassonografia Abdominal',
+        'TSH e T4 Livre',
+        'Teste Rápido / Sorologia'
+    ];
+
+    const SLOTS_HORARIOS_EXAME = [
+        '07:00', '07:30', '08:00', '08:30', '09:00', '09:30',
+        '10:00', '10:30', '11:00', '14:00', '14:30', '15:00', '15:30', '16:00'
+    ];
+
+    function escapeHtmlSafe(valor) {
+        return String(valor ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function rotuloStatusExame(status) {
+        switch (status) {
+            case 'AGENDADO': return 'Agendado';
+            case 'CONCLUIDO': return 'Concluído';
+            default: return 'Solicitado';
+        }
+    }
+
+    function gerarProximosDiasUteis(quantidade = 10) {
+        const dias = [];
+        const cursor = new Date();
+        cursor.setHours(0, 0, 0, 0);
+        while (dias.length < quantidade) {
+            cursor.setDate(cursor.getDate() + 1);
+            const dow = cursor.getDay();
+            if (dow !== 0 && dow !== 6) {
+                const pad = n => String(n).padStart(2, '0');
+                const iso = `${cursor.getFullYear()}-${pad(cursor.getMonth() + 1)}-${pad(cursor.getDate())}`;
+                const label = cursor.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+                dias.push({ iso, label });
+            }
+        }
+        return dias;
+    }
+
+    async function renderMeusExames() {
+        const contentDinamico = document.getElementById('paciente-content-dinamico');
+        contentDinamico.innerHTML = `
+            <div id="exames-print-area">
+                <div class="section-card">
+                    <div class="admin-section-header no-print">
+                        <h3>Meus Exames</h3>
+                        <div class="exames-toolbar-actions">
+                            <button type="button" class="btn btn-primary btn-sm" id="btn-atalho-agendar-exame">+ Agendar Exame</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-imprimir-exames">Imprimir</button>
+                        </div>
+                    </div>
+
+                    <div class="exames-toolbar no-print">
+                        <div class="filter-group" style="min-width: 200px;">
+                            <label for="filtro-status-exames">Filtrar por Status</label>
+                            <select id="filtro-status-exames">
+                                <option value="">Todos os status</option>
+                                <option value="SOLICITADO">Solicitado</option>
+                                <option value="AGENDADO">Agendado</option>
+                                <option value="CONCLUIDO">Concluído</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="meus-exames-conteudo">${SPINNER_HTML}</div>
+                </div>
+            </div>
+        `;
+
+        document.getElementById('btn-atalho-agendar-exame').addEventListener('click', () => renderAgendarExame());
+        document.getElementById('btn-imprimir-exames').addEventListener('click', () => window.print());
+
+        try {
+            const response = await fetchAuthenticated('/api/exames/meus');
+            if (!response || !response.ok) throw new Error('Falha ao buscar exames do paciente.');
+            const todosExames = await response.json();
+
+            const renderTabela = () => {
+                const filtroStatus = document.getElementById('filtro-status-exames')?.value || '';
+                const examesFiltrados = filtroStatus
+                    ? todosExames.filter(e => (e.status || 'SOLICITADO') === filtroStatus)
+                    : todosExames;
+
+                const container = document.getElementById('meus-exames-conteudo');
+                if (!container) return;
+
+                const dataEmissao = new Date().toLocaleString('pt-BR');
+                const pacienteNome = escapeHtmlSafe(dadosUsuarioAtual?.nome || 'Paciente');
+                const pacienteNomeSocial = dadosUsuarioAtual?.nomeSocial ? ` (${escapeHtmlSafe(dadosUsuarioAtual.nomeSocial)})` : '';
+                const pacienteCpf = escapeHtmlSafe(formatCPF(dadosUsuarioAtual?.cpf) || 'Não informado');
+                const pacienteNasc = dadosUsuarioAtual?.dataNascimento
+                    ? new Date(dadosUsuarioAtual.dataNascimento + 'T00:00:00').toLocaleDateString('pt-BR')
+                    : 'Não informado';
+
+                const headerImpressao = `
+                    <div class="print-only-header">
+                        <div class="print-sus-banner">
+                            <div>
+                                <p class="print-sus-title">AgendaSUS — Sistema Único de Saúde</p>
+                                <p class="print-sus-subtitle">Guia / Relatório de Exames do Paciente</p>
+                            </div>
+                            <div class="print-emission-meta">
+                                <strong>Emitido em:</strong><br>${escapeHtmlSafe(dataEmissao)}
+                            </div>
+                        </div>
+                        <div class="print-patient-grid">
+                            <div><strong>Paciente:</strong> ${pacienteNome}${pacienteNomeSocial}</div>
+                            <div><strong>CPF:</strong> ${pacienteCpf}</div>
+                            <div><strong>Data de Nascimento:</strong> ${escapeHtmlSafe(pacienteNasc)}</div>
+                            <div><strong>E-mail:</strong> ${escapeHtmlSafe(dadosUsuarioAtual?.email || 'Não informado')}</div>
+                        </div>
+                    </div>
+                `;
+
+                if (!examesFiltrados.length) {
+                    container.innerHTML = `${headerImpressao}<p style="color: var(--cor-texto-secundario);">Nenhum exame encontrado para o filtro selecionado.</p>`;
+                    return;
+                }
+
+                const medicosIdentificados = new Map();
+
+                const rowsHtml = examesFiltrados.map(ex => {
+                    const status = ex.status || (ex.resultado ? 'CONCLUIDO' : 'SOLICITADO');
+                    const dataExibicao = ex.dataHoraAgendada
+                        ? new Date(ex.dataHoraAgendada).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+                        : (ex.dataRealizacao ? new Date(ex.dataRealizacao + 'T00:00:00').toLocaleDateString('pt-BR') : 'A definir');
+
+                    const unidadeTexto = ex.nomeUnidadeAgendada
+                        ? `<strong>${escapeHtmlSafe(ex.nomeUnidadeAgendada)}</strong>${ex.enderecoUnidadeAgendada ? `<br><small>${escapeHtmlSafe(ex.enderecoUnidadeAgendada)}</small>` : ''}`
+                        : (ex.medico?.nomeUnidade && ex.medico.nomeUnidade !== 'N/A'
+                            ? `<small>Origem: ${escapeHtmlSafe(ex.medico.nomeUnidade)}</small>`
+                            : '<small>Unidade ainda não agendada</small>');
+
+                    const medicoNome = ex.medico?.nome ? `Dr(a). ${escapeHtmlSafe(ex.medico.nome)}` : 'Equipe UBS';
+                    const medicoCrm = ex.crmMedico ? ` — ${escapeHtmlSafe(ex.crmMedico)}` : '';
+                    const medicoEsp = ex.medico?.especialidade ? `<br><small>${escapeHtmlSafe(ex.medico.especialidade.replace(/_/g, ' '))}</small>` : '';
+
+                    if (ex.medico?.nome) {
+                        medicosIdentificados.set(
+                            ex.medico.nome,
+                            `${medicoNome}${medicoCrm}${ex.medico.especialidade ? ' (' + escapeHtmlSafe(ex.medico.especialidade.replace(/_/g, ' ')) + ')' : ''}`
+                        );
+                    }
+
+                    const resultadoHtml = ex.resultado
+                        ? `<small>${escapeHtmlSafe(ex.resultado)}</small>`
+                        : '<small style="color: var(--cor-texto-secundario);">Pendente</small>';
+
+                    const acaoHtml = status !== 'CONCLUIDO'
+                        ? `<button type="button" class="btn btn-primary btn-sm btn-agendar-exame-linha" data-exame-id="${ex.id}">${status === 'AGENDADO' ? 'Reagendar' : 'Agendar na UBS'}</button>`
+                        : '<small style="color: var(--cor-sucesso); font-weight: 600;">Finalizado</small>';
+
+                    return `
+                        <tr>
+                            <td><strong>${escapeHtmlSafe(ex.tipo)}</strong></td>
+                            <td><span class="badge exame-${escapeHtmlSafe(status)}">${escapeHtmlSafe(rotuloStatusExame(status))}</span></td>
+                            <td>${escapeHtmlSafe(dataExibicao)}</td>
+                            <td>${unidadeTexto}</td>
+                            <td>${medicoNome}${medicoCrm}${medicoEsp}</td>
+                            <td>${resultadoHtml}</td>
+                            <td class="no-print">${acaoHtml}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                const listaMedicosImpressao = medicosIdentificados.size > 0
+                    ? Array.from(medicosIdentificados.values()).join(' | ')
+                    : 'Equipe Médica da Rede Pública de Saúde (SUS)';
+
+                const footerImpressao = `
+                    <div class="print-only-footer">
+                        <div class="print-medicos-box">
+                            <strong>Identificação Médica:</strong> ${listaMedicosImpressao}
+                        </div>
+                        <p>Documento gerado eletronicamente pelo portal AgendaSUS (Sistema Único de Saúde). Apresente documento oficial com foto e CPF na Unidade Básica de Saúde no dia do exame.</p>
+                    </div>
+                `;
+
+                container.innerHTML = `
+                    ${headerImpressao}
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Exame</th>
+                                    <th>Status</th>
+                                    <th>Data / Horário</th>
+                                    <th>Unidade (UBS)</th>
+                                    <th>Médico / CRM</th>
+                                    <th>Resultado</th>
+                                    <th class="no-print">Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>
+                    ${footerImpressao}
+                `;
+
+                container.querySelectorAll('.btn-agendar-exame-linha').forEach(btn => {
+                    btn.addEventListener('click', () => renderAgendarExame(Number(btn.dataset.exameId)));
+                });
+            };
+
+            document.getElementById('filtro-status-exames').addEventListener('change', renderTabela);
+            renderTabela();
+        } catch (err) {
+            console.error('Erro ao carregar exames:', err);
+            const container = document.getElementById('meus-exames-conteudo');
+            if (container) container.innerHTML = '<p>Erro ao carregar seus exames. Tente novamente.</p>';
+        }
+    }
+
+    // --- Agendar Exame por UBS (5 Unidades do DF + Slots Disponíveis) ---
+
+    async function renderAgendarExame(examePreSelecionadoId = null) {
+        const contentDinamico = document.getElementById('paciente-content-dinamico');
+        contentDinamico.innerHTML = `<div class="section-card"><h3>Agendar Exame por UBS</h3>${SPINNER_HTML}</div>`;
+
+        try {
+            const [respUnidades, respExames] = await Promise.all([
+                fetchAuthenticated('/api/unidades-saude'),
+                fetchAuthenticated('/api/exames/meus')
+            ]);
+
+            if (!respUnidades || !respUnidades.ok || !respExames || !respExames.ok) {
+                throw new Error('Falha ao carregar unidades de saúde ou exames.');
+            }
+
+            const todasUnidades = await respUnidades.json();
+            const meusExames = await respExames.json();
+            const examesAgendaveis = meusExames.filter(e => (e.status || 'SOLICITADO') !== 'CONCLUIDO');
+            const diasUteis = gerarProximosDiasUteis(10);
+
+            const regioesUnicas = [...new Set(todasUnidades.map(u => u.regiaoAdministrativa).filter(Boolean))].sort();
+            const optionsExamesSolicitados = examesAgendaveis.map(ex => {
+                const statusLabel = rotuloStatusExame(ex.status || 'SOLICITADO');
+                const selected = examePreSelecionadoId && Number(ex.id) === Number(examePreSelecionadoId) ? 'selected' : '';
+                return `<option value="${ex.id}" ${selected}>${escapeHtmlSafe(ex.tipo)} (${statusLabel})</option>`;
+            }).join('');
+
+            const selecionarNovoPorPadrao = !examePreSelecionadoId && examesAgendaveis.length === 0;
+
+            contentDinamico.innerHTML = `
+                <div class="section-card">
+                    <div class="admin-section-header">
+                        <h3>Agendar Exame por UBS</h3>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-ir-meus-exames">Ver Meus Exames</button>
+                    </div>
+                    <p style="color: var(--cor-texto-secundario); margin-bottom: 1.5rem;">
+                        Selecione um exame já solicitado pelo médico ou agende por tipo de exame em uma das Unidades Básicas de Saúde do DF.
+                    </p>
+
+                    <form id="form-agendar-exame-ubs">
+                        <div id="agendar-exame-error" class="error-message" style="display: none;"></div>
+
+                        <div class="form-sections">
+                            <div class="input-group">
+                                <label for="select-exame-solicitado">Exame a Agendar</label>
+                                <select id="select-exame-solicitado" required>
+                                    ${optionsExamesSolicitados}
+                                    <option value="__NOVO__" ${selecionarNovoPorPadrao ? 'selected' : ''}>+ Novo agendamento por tipo de exame</option>
+                                </select>
+                            </div>
+
+                            <div class="input-group" id="grupo-tipo-exame-novo" style="display: ${selecionarNovoPorPadrao ? 'block' : 'none'};">
+                                <label for="select-tipo-exame">Tipo de Exame</label>
+                                <select id="select-tipo-exame">
+                                    <option value="">Selecione o exame...</option>
+                                    ${TIPOS_EXAMES_UBS.map(t => `<option value="${escapeHtmlSafe(t)}">${escapeHtmlSafe(t)}</option>`).join('')}
+                                </select>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="filtro-ubs-regiao">Filtrar UBS por Região</label>
+                                <select id="filtro-ubs-regiao">
+                                    <option value="">Todas as UBSs do DF</option>
+                                    ${regioesUnicas.map(r => `<option value="${escapeHtmlSafe(r)}">${escapeHtmlSafe(r)}</option>`).join('')}
+                                </select>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="select-ubs-exame">Unidade Básica de Saúde (UBS)</label>
+                                <select id="select-ubs-exame" required></select>
+                            </div>
+                        </div>
+
+                        <div id="ubs-exame-detalhes" class="exame-ubs-info" style="display: none;"></div>
+
+                        <div class="input-group" style="max-width: 340px;">
+                            <label for="select-data-exame">Data do Exame</label>
+                            <select id="select-data-exame" required>
+                                ${diasUteis.map(d => `<option value="${d.iso}">${escapeHtmlSafe(d.label)}</option>`).join('')}
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Horários Disponíveis na UBS</label>
+                            <div id="slots-exame-grid" class="horarios-grid"></div>
+                        </div>
+
+                        <div id="resumo-slot-exame" class="exame-slot-resumo" style="display: none;"></div>
+
+                        <div class="form-actions">
+                            <button type="submit" id="btn-confirmar-agendamento-exame" class="btn btn-success" disabled>
+                                Confirmar Agendamento de Exame
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+
+            document.getElementById('btn-ir-meus-exames').addEventListener('click', renderMeusExames);
+
+            const selectExame = document.getElementById('select-exame-solicitado');
+            const grupoTipoNovo = document.getElementById('grupo-tipo-exame-novo');
+            const selectTipoNovo = document.getElementById('select-tipo-exame');
+            const filtroRegiao = document.getElementById('filtro-ubs-regiao');
+            const selectUbs = document.getElementById('select-ubs-exame');
+            const ubsDetalhes = document.getElementById('ubs-exame-detalhes');
+            const selectData = document.getElementById('select-data-exame');
+            const slotsGrid = document.getElementById('slots-exame-grid');
+            const resumoSlot = document.getElementById('resumo-slot-exame');
+            const btnConfirmar = document.getElementById('btn-confirmar-agendamento-exame');
+
+            let horarioSelecionadoISO = null;
+
+            function atualizarVisibilidadeTipo() {
+                const isNovo = selectExame.value === '__NOVO__';
+                grupoTipoNovo.style.display = isNovo ? 'block' : 'none';
+            }
+
+            function popularUnidadesFiltradas() {
+                const regiao = filtroRegiao.value;
+                const filtradas = regiao
+                    ? todasUnidades.filter(u => u.regiaoAdministrativa === regiao)
+                    : todasUnidades;
+
+                selectUbs.innerHTML = filtradas.length
+                    ? filtradas.map(u => `<option value="${u.id}">${escapeHtmlSafe(u.nome)} — ${escapeHtmlSafe(u.regiaoAdministrativa)}</option>`).join('')
+                    : '<option value="">Nenhuma UBS encontrada</option>';
+
+                atualizarDetalhesUbs();
+            }
+
+            function atualizarDetalhesUbs() {
+                const unidade = todasUnidades.find(u => String(u.id) === String(selectUbs.value));
+                if (!unidade) {
+                    ubsDetalhes.style.display = 'none';
+                    return;
+                }
+                ubsDetalhes.style.display = 'block';
+                ubsDetalhes.innerHTML = `
+                    <strong>${escapeHtmlSafe(unidade.nome)}</strong> (${escapeHtmlSafe(unidade.regiaoAdministrativa)})<br>
+                    <small>${escapeHtmlSafe(unidade.endereco)} ${unidade.telefone ? '• Tel: ' + escapeHtmlSafe(unidade.telefone) : ''}</small>
+                `;
+            }
+
+            async function carregarSlotsDisponiveis() {
+                horarioSelecionadoISO = null;
+                btnConfirmar.disabled = true;
+                resumoSlot.style.display = 'none';
+
+                const unidadeId = selectUbs.value;
+                const dataISO = selectData.value;
+                if (!unidadeId || !dataISO) {
+                    slotsGrid.innerHTML = '<p>Selecione uma UBS e uma data para ver os horários.</p>';
+                    return;
+                }
+
+                slotsGrid.innerHTML = '<small>Verificando horários disponíveis...</small>';
+
+                try {
+                    const respOcupados = await fetchAuthenticated(`/api/exames/unidades/${unidadeId}/horarios-ocupados?data=${encodeURIComponent(dataISO)}`);
+                    const ocupadosLista = (respOcupados && respOcupados.ok) ? await respOcupados.json() : [];
+                    const ocupadosSet = new Set(ocupadosLista.map(dt => String(dt).slice(0, 16)));
+
+                    slotsGrid.innerHTML = SLOTS_HORARIOS_EXAME.map(hora => {
+                        const isoCompleto = `${dataISO}T${hora}:00`;
+                        const chave = `${dataISO}T${hora}`;
+                        const ocupado = ocupadosSet.has(chave);
+                        return `
+                            <button type="button"
+                                class="btn-horario ${ocupado ? 'indisponivel' : ''}"
+                                data-slot-iso="${isoCompleto}"
+                                data-slot-hora="${hora}"
+                                ${ocupado ? 'disabled title="Horário já reservado nesta UBS"' : ''}>
+                                ${hora}
+                            </button>`;
+                    }).join('');
+
+                    slotsGrid.querySelectorAll('.btn-horario:not(.indisponivel)').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            slotsGrid.querySelectorAll('.btn-horario').forEach(b => b.classList.remove('selecionado'));
+                            btn.classList.add('selecionado');
+                            horarioSelecionadoISO = btn.dataset.slotIso;
+                            btnConfirmar.disabled = false;
+
+                            const unidade = todasUnidades.find(u => String(u.id) === String(selectUbs.value));
+                            const dataFormatada = new Date(horarioSelecionadoISO).toLocaleString('pt-BR', { dateStyle: 'full', timeStyle: 'short' });
+                            resumoSlot.style.display = 'block';
+                            resumoSlot.innerHTML = `<strong>Horário selecionado:</strong> ${escapeHtmlSafe(dataFormatada)} em <strong>${escapeHtmlSafe(unidade?.nome || 'UBS')}</strong>.`;
+                        });
+                    });
+                } catch (err) {
+                    console.error('Erro ao consultar horários ocupados da UBS:', err);
+                    slotsGrid.innerHTML = '<p>Erro ao consultar disponibilidade da unidade.</p>';
+                }
+            }
+
+            selectExame.addEventListener('change', atualizarVisibilidadeTipo);
+            filtroRegiao.addEventListener('change', () => {
+                popularUnidadesFiltradas();
+                carregarSlotsDisponiveis();
+            });
+            selectUbs.addEventListener('change', () => {
+                atualizarDetalhesUbs();
+                carregarSlotsDisponiveis();
+            });
+            selectData.addEventListener('change', carregarSlotsDisponiveis);
+
+            document.getElementById('form-agendar-exame-ubs').addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const errorDiv = document.getElementById('agendar-exame-error');
+                errorDiv.style.display = 'none';
+
+                const isNovo = selectExame.value === '__NOVO__';
+                const idExame = isNovo ? null : Number(selectExame.value);
+                const tipo = isNovo ? selectTipoNovo.value : null;
+                const idUnidade = Number(selectUbs.value);
+
+                if (isNovo && !tipo) {
+                    showToast('Selecione o tipo de exame.', 'error');
+                    selectTipoNovo.focus();
+                    return;
+                }
+                if (!idUnidade) {
+                    showToast('Selecione uma Unidade Básica de Saúde.', 'error');
+                    return;
+                }
+                if (!horarioSelecionadoISO) {
+                    showToast('Selecione um horário disponível na UBS.', 'error');
+                    return;
+                }
+
+                btnConfirmar.disabled = true;
+                btnConfirmar.textContent = 'Confirmando...';
+
+                try {
+                    const url = idExame ? `/api/exames/${idExame}/agendar` : '/api/exames/agendar';
+                    const method = idExame ? 'PUT' : 'POST';
+                    const response = await fetchAuthenticated(url, {
+                        method,
+                        body: JSON.stringify({
+                            idExame,
+                            tipo,
+                            idUnidade,
+                            dataHoraAgendada: horarioSelecionadoISO
+                        })
+                    });
+
+                    if (response && response.ok) {
+                        showToast('Exame agendado com sucesso na UBS!', 'success');
+                        await renderMeusExames();
+                    } else if (response) {
+                        await handleApiError(response, 'agendar-exame-error');
+                        btnConfirmar.disabled = false;
+                        btnConfirmar.textContent = 'Confirmar Agendamento de Exame';
+                    }
+                } catch (err) {
+                    console.error('Erro ao agendar exame:', err);
+                    showToast('Erro de rede ao agendar exame.', 'error');
+                    btnConfirmar.disabled = false;
+                    btnConfirmar.textContent = 'Confirmar Agendamento de Exame';
+                }
+            });
+
+            atualizarVisibilidadeTipo();
+            popularUnidadesFiltradas();
+            await carregarSlotsDisponiveis();
+        } catch (err) {
+            console.error('Erro ao abrir agendamento de exame:', err);
+            contentDinamico.innerHTML = '<div class="section-card"><p>Erro ao carregar dados para agendamento de exame.</p></div>';
         }
     }
 

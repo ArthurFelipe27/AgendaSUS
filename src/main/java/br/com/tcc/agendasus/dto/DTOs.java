@@ -24,6 +24,7 @@ import br.com.tcc.agendasus.model.enums.Role;
 import br.com.tcc.agendasus.model.enums.Sexo;
 import br.com.tcc.agendasus.model.enums.StatusAgendamento;
 import br.com.tcc.agendasus.model.enums.StatusConteudo;
+import br.com.tcc.agendasus.model.enums.StatusExame;
 import br.com.tcc.agendasus.model.enums.StatusSolicitacaoAlteracao;
 import br.com.tcc.agendasus.model.enums.TipoConteudo;
 import jakarta.validation.Valid;
@@ -262,6 +263,15 @@ public class DTOs {
 
     }
 
+    public record AgendarExameDTO(
+            Long idExame,
+            String tipo,
+            @NotNull(message = "Selecione uma Unidade Básica de Saúde.") Long idUnidade,
+            @NotNull(message = "Selecione a data e o horário do exame.")
+            @Future(message = "A data/hora do exame deve ser futura.") LocalDateTime dataHoraAgendada) {
+
+    }
+
     public record PrescricaoResponseDTO(Long id, String medicamentos, LocalDate dataEmissao, AgendamentoResponseDTO.InfoPacienteDTO paciente, AgendamentoResponseDTO.InfoMedicoDTO medico) {
 
         public PrescricaoResponseDTO(Prescricao p) {
@@ -292,18 +302,43 @@ public class DTOs {
         }
     }
 
-    public record ExameResponseDTO(Long id, String tipo, String resultado, LocalDate dataRealizacao, AgendamentoResponseDTO.InfoPacienteDTO paciente, AgendamentoResponseDTO.InfoMedicoDTO medico) {
+    public record ExameResponseDTO(
+            Long id,
+            String tipo,
+            String resultado,
+            LocalDate dataRealizacao,
+            StatusExame status,
+            LocalDateTime dataHoraAgendada,
+            String nomeUnidadeAgendada,
+            String enderecoUnidadeAgendada,
+            String regiaoAdministrativaUnidade,
+            String crmMedico,
+            AgendamentoResponseDTO.InfoPacienteDTO paciente,
+            AgendamentoResponseDTO.InfoMedicoDTO medico) {
 
         public ExameResponseDTO(Exame e) {
-            this(e.getId(), e.getTipo(), e.getResultado(), e.getDataRealizacao(),
+            this(
+                    e.getId(),
+                    e.getTipo(),
+                    e.getResultado(),
+                    e.getDataRealizacao(),
+                    e.getStatus() != null
+                            ? e.getStatus()
+                            : (e.getResultado() != null && !e.getResultado().isBlank() ? StatusExame.CONCLUIDO : StatusExame.SOLICITADO),
+                    e.getDataHoraAgendada(),
+                    Optional.ofNullable(e.getUnidadeAgendada()).map(UnidadeDeSaude::getNome).orElse(null),
+                    Optional.ofNullable(e.getUnidadeAgendada()).map(UnidadeDeSaude::getEndereco).orElse(null),
+                    Optional.ofNullable(e.getUnidadeAgendada()).map(UnidadeDeSaude::getRegiaoAdministrativa).orElse(null),
+                    e.getMedico() != null && e.getMedico().getUsuario() != null ? e.getMedico().getUsuario().getCrm() : null,
                     new AgendamentoResponseDTO.InfoPacienteDTO(e.getPaciente().getIdUsuario(), e.getPaciente().getUsuario().getNome()),
-                    new AgendamentoResponseDTO.InfoMedicoDTO(
+                    e.getMedico() != null ? new AgendamentoResponseDTO.InfoMedicoDTO(
                             e.getMedico().getIdUsuario(),
                             e.getMedico().getUsuario().getNome(),
                             e.getMedico().getEspecialidade(),
                             Optional.ofNullable(e.getMedico().getUnidade()).map(UnidadeDeSaude::getNome).orElse("N/A"),
                             Optional.ofNullable(e.getMedico().getUnidade()).map(UnidadeDeSaude::getEndereco).orElse(null)
-                    ));
+                    ) : null
+            );
         }
     }
 

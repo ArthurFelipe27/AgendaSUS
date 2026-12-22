@@ -393,22 +393,31 @@ function renderizarConteudos(conteudos, { erroCarregamento = false } = {}) {
 async function carregarPortal() {
     const loadingState = document.getElementById('loading-state');
     const conteudoPrincipal = document.getElementById('conteudo-principal');
+    const abortController = new AbortController();
+    const timeoutId = setTimeout(() => abortController.abort(), 10000);
 
     try {
-        const response = await fetch(API_URL);
+        const response = await fetch(API_URL, { signal: abortController.signal });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
         renderizarConteudos(Array.isArray(data) ? data : []);
     } catch (error) {
         console.error('Erro ao carregar conteúdos públicos da API:', error);
-        renderizarConteudos([], { erroCarregamento: true });
+        try {
+            renderizarConteudos([], { erroCarregamento: true });
+        } catch (renderError) {
+            console.error('Erro ao renderizar estado vazio do portal:', renderError);
+        }
     } finally {
+        clearTimeout(timeoutId);
         if (loadingState) {
             loadingState.classList.add('is-hidden');
             loadingState.hidden = true;
+            loadingState.style.display = 'none';
         }
         if (conteudoPrincipal) {
             conteudoPrincipal.classList.remove('is-hidden');
+            conteudoPrincipal.hidden = false;
         }
     }
 }

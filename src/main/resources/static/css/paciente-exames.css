@@ -1,0 +1,203 @@
+/* ===================================================================
+   AGENDA SUS - EXAMES DO PACIENTE E FOLHA DE IMPRESSÃO (@media print)
+   Carregado apenas em paciente_dashboard.html, utilizando tokens de style.css.
+   =================================================================== */
+
+/* Badges de status de exame */
+.badge.exame-SOLICITADO {
+    background-color: #ffedd5;
+    color: #9a3412;
+}
+
+.badge.exame-AGENDADO {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.badge.exame-CONCLUIDO {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+/* Barra de ações e filtros de Meus Exames */
+.exames-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+}
+
+.exames-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.exame-ubs-info {
+    background-color: #f8fafc;
+    border: 1px solid var(--cor-borda);
+    border-left: 4px solid var(--cor-primaria);
+    border-radius: 0.5rem;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.9rem;
+    color: var(--cor-texto-principal);
+}
+
+.exame-ubs-info small {
+    color: var(--cor-texto-secundario);
+}
+
+.btn-horario.selecionado {
+    background-color: var(--cor-primaria);
+    color: #ffffff;
+    border-color: var(--cor-primaria-hover);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-primaria) 25%, transparent);
+}
+
+.exame-slot-resumo {
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 0.5rem;
+    color: #1e3a8a;
+    font-size: 0.92rem;
+}
+
+/* Cabeçalho e rodapé exclusivos da impressão */
+.print-only-header,
+.print-only-footer {
+    display: none;
+}
+
+/* ===================================================================
+   Folha Limpa de Impressão Institucional SUS (@media print)
+   =================================================================== */
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 14mm;
+    }
+
+    body,
+    .dashboard-body {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        min-height: auto;
+    }
+
+    /* Oculta navegação, cards do topo, modais, botões, toastify e VLibras */
+    .navbar,
+    .page-header,
+    .dashboard-grid,
+    .page-container > hr,
+    #confirmation-modal,
+    .no-print,
+    .toastify,
+    [vw],
+    .vw-plugin-wrapper,
+    .enabled[vw] {
+        display: none !important;
+    }
+
+    .page-container {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    #exames-print-area,
+    #exames-print-area .section-card {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        background-color: #ffffff;
+    }
+
+    .print-only-header {
+        display: block;
+        border-bottom: 2px solid #1e293b;
+        padding-bottom: 12px;
+        margin-bottom: 18px;
+    }
+
+    .print-sus-banner {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .print-sus-title {
+        font-size: 16pt;
+        font-weight: 700;
+        color: #1d4ed8;
+        margin: 0;
+    }
+
+    .print-sus-subtitle {
+        font-size: 9.5pt;
+        color: #334155;
+        margin: 2px 0 0 0;
+    }
+
+    .print-emission-meta {
+        font-size: 8.5pt;
+        color: #475569;
+        text-align: right;
+    }
+
+    .print-patient-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px 16px;
+        padding: 10px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        font-size: 9.5pt;
+        background-color: #f8fafc;
+    }
+
+    .admin-table {
+        margin-top: 8px;
+        font-size: 9.5pt;
+        border: 1px solid #cbd5e1;
+    }
+
+    .admin-table th,
+    .admin-table td {
+        padding: 8px 10px;
+        border: 1px solid #cbd5e1;
+        vertical-align: top;
+    }
+
+    .admin-table tr {
+        page-break-inside: avoid;
+    }
+
+    .badge {
+        border: 1px solid #94a3b8;
+        padding: 2px 8px;
+        font-size: 8.5pt;
+    }
+
+    .print-only-footer {
+        display: block;
+        margin-top: 24px;
+        padding-top: 12px;
+        border-top: 1px solid #cbd5e1;
+        font-size: 8.5pt;
+        color: #475569;
+    }
+
+    .print-medicos-box {
+        margin-bottom: 10px;
+        color: #1e293b;
+    }
+}

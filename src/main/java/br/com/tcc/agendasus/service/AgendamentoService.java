@@ -35,6 +35,7 @@ import br.com.tcc.agendasus.model.entity.UnidadeDeSaude;
 import br.com.tcc.agendasus.model.entity.Usuario;
 import br.com.tcc.agendasus.model.enums.Role;
 import br.com.tcc.agendasus.model.enums.StatusAgendamento;
+import br.com.tcc.agendasus.model.enums.StatusExame;
 import br.com.tcc.agendasus.repository.AgendamentoRepository;
 import br.com.tcc.agendasus.repository.AtestadoRepository;
 import br.com.tcc.agendasus.repository.ExameRepository;
@@ -317,6 +318,7 @@ public class AgendamentoService {
                 novoExame.setPaciente(agendamento.getPaciente());
                 novoExame.setTipo(tipoExame);
                 novoExame.setDataRealizacao(LocalDate.now());
+                novoExame.setStatus(StatusExame.SOLICITADO);
                 exameRepository.save(novoExame);
             }
         }
