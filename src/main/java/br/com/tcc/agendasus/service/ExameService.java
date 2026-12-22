@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import br.com.tcc.agendasus.dto.DTOs.AgendarExameDTO;
 import br.com.tcc.agendasus.dto.DTOs.ExameResponseDTO;
 import br.com.tcc.agendasus.dto.DTOs.ExameResultadoUpdateDTO;
+import br.com.tcc.agendasus.model.entity.Agendamento;
 import br.com.tcc.agendasus.model.entity.Exame;
 import br.com.tcc.agendasus.model.entity.Medico;
 import br.com.tcc.agendasus.model.entity.Paciente;
@@ -21,6 +22,7 @@ import br.com.tcc.agendasus.model.entity.UnidadeDeSaude;
 import br.com.tcc.agendasus.model.entity.Usuario;
 import br.com.tcc.agendasus.model.enums.Role;
 import br.com.tcc.agendasus.model.enums.StatusExame;
+import br.com.tcc.agendasus.repository.AgendamentoRepository;
 import br.com.tcc.agendasus.repository.ExameRepository;
 import br.com.tcc.agendasus.repository.MedicoRepository;
 import br.com.tcc.agendasus.repository.PacienteRepository;
@@ -31,6 +33,7 @@ import jakarta.persistence.EntityNotFoundException;
 public class ExameService {
 
     private final ExameRepository repository;
+    private final AgendamentoRepository agendamentoRepository;
     private final PacienteRepository pacienteRepository;
     private final MedicoRepository medicoRepository;
     private final UnidadeDeSaudeRepository unidadeRepository;
@@ -39,12 +42,14 @@ public class ExameService {
 
     public ExameService(
             ExameRepository repository,
+            AgendamentoRepository agendamentoRepository,
             PacienteRepository pacienteRepository,
             MedicoRepository medicoRepository,
             UnidadeDeSaudeRepository unidadeRepository,
             AuthorizationService authorizationService,
             AuditoriaService auditoriaService) {
         this.repository = repository;
+        this.agendamentoRepository = agendamentoRepository;
         this.pacienteRepository = pacienteRepository;
         this.medicoRepository = medicoRepository;
         this.unidadeRepository = unidadeRepository;
@@ -81,6 +86,9 @@ public class ExameService {
 
     @Transactional(readOnly = true)
     public List<ExameResponseDTO> buscarPorAgendamento(Long agendamentoId, Authentication auth) {
+        Agendamento agendamento = agendamentoRepository.findById(agendamentoId)
+                .orElseThrow(() -> new EntityNotFoundException("Agendamento não encontrado."));
+        authorizationService.verificarSePodeAcessarAgendamento(auth, agendamento);
         return repository.findAllByAgendamentoId(agendamentoId)
                 .stream()
                 .map(ExameResponseDTO::new)

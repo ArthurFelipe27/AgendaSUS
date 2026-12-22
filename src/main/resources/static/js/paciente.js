@@ -69,6 +69,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M12 14v4"></path><path d="M10 16h4"></path></svg>
                     <span>Agendar Exame</span>
                 </div>
+                <div class="dashboard-card" id="card-carteira-documentos">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path><path d="M8 7h8"></path><path d="M8 11h6"></path></svg>
+                    <span>Carteira de Documentos</span>
+                </div>
                 <div class="dashboard-card" id="card-meu-perfil">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                     <span>Meu Perfil</span>
@@ -86,6 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('card-meus-agendamentos').addEventListener('click', renderMeusAgendamentos);
         document.getElementById('card-meus-exames').addEventListener('click', renderMeusExames);
         document.getElementById('card-agendar-exame').addEventListener('click', () => renderAgendarExame());
+        document.getElementById('card-carteira-documentos').addEventListener('click', renderCarteiraDocumentos);
         document.getElementById('card-meu-perfil').addEventListener('click', renderMeuPerfil); // Chama a função atualizada
         document.getElementById('card-ajuda').addEventListener('click', renderCentralDeAjuda);
 
@@ -1643,6 +1648,255 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) {
             console.error('Erro ao abrir agendamento de exame:', err);
             contentDinamico.innerHTML = '<div class="section-card"><p>Erro ao carregar dados para agendamento de exame.</p></div>';
+        }
+    }
+
+    // --- Carteira de Documentos (Somente Leitura + Impressão Individual SUS) ---
+
+    function imprimirDocumentoIndividual(docItem) {
+        const sheet = document.getElementById('documento-print-sheet');
+        if (!sheet || !docItem) return;
+
+        const dataEmissaoAgora = new Date().toLocaleString('pt-BR');
+        const pacienteNome = escapeHtmlSafe(dadosUsuarioAtual?.nome || 'Paciente');
+        const pacienteNomeSocial = dadosUsuarioAtual?.nomeSocial ? ` (${escapeHtmlSafe(dadosUsuarioAtual.nomeSocial)})` : '';
+        const pacienteCpf = escapeHtmlSafe(formatCPF(dadosUsuarioAtual?.cpf) || 'Não informado');
+        const pacienteNasc = dadosUsuarioAtual?.dataNascimento
+            ? new Date(dadosUsuarioAtual.dataNascimento + 'T00:00:00').toLocaleDateString('pt-BR')
+            : 'Não informado';
+
+        sheet.innerHTML = `
+            <div class="print-only-header" style="display: block;">
+                <div class="print-sus-banner">
+                    <div>
+                        <p class="print-sus-title">AgendaSUS — Sistema Único de Saúde</p>
+                        <p class="print-sus-subtitle">${escapeHtmlSafe(docItem.rotuloTipo)} • Via do Paciente</p>
+                    </div>
+                    <div class="print-emission-meta">
+                        <strong>Impresso em:</strong><br>${escapeHtmlSafe(dataEmissaoAgora)}
+                    </div>
+                </div>
+                <div class="print-patient-grid">
+                    <div><strong>Paciente:</strong> ${pacienteNome}${pacienteNomeSocial}</div>
+                    <div><strong>CPF:</strong> ${pacienteCpf}</div>
+                    <div><strong>Data de Nascimento:</strong> ${escapeHtmlSafe(pacienteNasc)}</div>
+                    <div><strong>E-mail:</strong> ${escapeHtmlSafe(dadosUsuarioAtual?.email || 'Não informado')}</div>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="doc-print-doc-title">${escapeHtmlSafe(docItem.titulo)}</h4>
+                <p class="doc-print-meta-line"><strong>Data de Emissão:</strong> ${escapeHtmlSafe(docItem.dataFormatada)}</p>
+                <p class="doc-print-meta-line"><strong>Médico Responsável:</strong> ${escapeHtmlSafe(docItem.medicoTexto)}</p>
+                <p class="doc-print-meta-line"><strong>Unidade de Saúde:</strong> ${escapeHtmlSafe(docItem.unidadeTexto)}</p>
+            </div>
+
+            <div class="doc-print-body-box">${escapeHtmlSafe(docItem.conteudo)}</div>
+
+            <div class="print-only-footer" style="display: block;">
+                <div class="print-medicos-box">
+                    <strong>Identificação Médica:</strong> ${escapeHtmlSafe(docItem.medicoTexto)}
+                </div>
+                <p>Documento somente leitura emitido eletronicamente pelo AgendaSUS (Sistema Único de Saúde) com base nos registros de atendimento do paciente.</p>
+            </div>
+        `;
+
+        document.body.classList.add('printing-single-doc');
+
+        const limparModoImpressao = () => {
+            document.body.classList.remove('printing-single-doc');
+            window.removeEventListener('afterprint', limparModoImpressao);
+        };
+        window.addEventListener('afterprint', limparModoImpressao);
+
+        window.print();
+        setTimeout(limparModoImpressao, 1500);
+    }
+
+    async function renderCarteiraDocumentos() {
+        const contentDinamico = document.getElementById('paciente-content-dinamico');
+        contentDinamico.innerHTML = `
+            <div id="carteira-documentos-root">
+                <div id="carteira-lista-screen" class="section-card">
+                    <div class="admin-section-header no-print">
+                        <h3>Carteira de Documentos</h3>
+                        <div class="exames-toolbar-actions">
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-carteira-ir-exames">Ver Meus Exames</button>
+                        </div>
+                    </div>
+                    <p class="no-print" style="color: var(--cor-texto-secundario); margin-bottom: 1.25rem;">
+                        Documentos clínicos emitidos em seus atendimentos no SUS (somente leitura): receitas médicas, atestados e solicitações de exames.
+                    </p>
+                    <div class="exames-toolbar no-print">
+                        <div class="filter-group" style="min-width: 220px;">
+                            <label for="filtro-tipo-documento">Filtrar por Tipo</label>
+                            <select id="filtro-tipo-documento">
+                                <option value="">Todos os documentos</option>
+                                <option value="RECEITA">Receitas / Prescrições</option>
+                                <option value="ATESTADO">Atestados Médicos</option>
+                                <option value="EXAME">Solicitações de Exames</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="carteira-docs-conteudo">${SPINNER_HTML}</div>
+                </div>
+                <div id="documento-print-sheet" class="doc-print-sheet"></div>
+            </div>
+        `;
+
+        document.getElementById('btn-carteira-ir-exames').addEventListener('click', renderMeusExames);
+
+        try {
+            const [respPresc, respAtest, respExames] = await Promise.all([
+                fetchAuthenticated('/api/prescricoes/meus'),
+                fetchAuthenticated('/api/atestados/meus'),
+                fetchAuthenticated('/api/exames/meus')
+            ]);
+
+            if (!respPresc || !respPresc.ok || !respAtest || !respAtest.ok || !respExames || !respExames.ok) {
+                throw new Error('Falha ao carregar documentos clínicos do paciente.');
+            }
+
+            const [prescricoes, atestados, exames] = await Promise.all([
+                respPresc.json(),
+                respAtest.json(),
+                respExames.json()
+            ]);
+
+            const documentos = [];
+
+            prescricoes.forEach(p => {
+                const medicoNome = p.medico?.nome ? `Dr(a). ${p.medico.nome}` : 'Profissional SUS';
+                const crm = p.crmMedico ? ` — ${p.crmMedico}` : '';
+                const esp = p.medico?.especialidade ? ` (${p.medico.especialidade.replace(/_/g, ' ')})` : '';
+                const unidade = p.medico?.nomeUnidade && p.medico.nomeUnidade !== 'N/A'
+                    ? `${p.medico.nomeUnidade}${p.medico.enderecoUnidade ? ' — ' + p.medico.enderecoUnidade : ''}`
+                    : 'Rede Pública SUS';
+                documentos.push({
+                    chave: `RECEITA-${p.id}`,
+                    categoria: 'RECEITA',
+                    rotuloTipo: 'Receita / Prescrição Médica',
+                    titulo: `Prescrição Médica #${p.id}`,
+                    dataOrdenacao: p.dataEmissao || '',
+                    dataFormatada: p.dataEmissao ? new Date(p.dataEmissao + 'T00:00:00').toLocaleDateString('pt-BR') : 'Não informada',
+                    medicoTexto: `${medicoNome}${crm}${esp}`,
+                    unidadeTexto: unidade,
+                    conteudo: p.medicamentos || 'Sem descrição de medicamentos.'
+                });
+            });
+
+            atestados.forEach(a => {
+                const medicoNome = a.medico?.nome ? `Dr(a). ${a.medico.nome}` : 'Profissional SUS';
+                const crm = a.crmMedico ? ` — ${a.crmMedico}` : '';
+                const esp = a.medico?.especialidade ? ` (${a.medico.especialidade.replace(/_/g, ' ')})` : '';
+                const unidade = a.medico?.nomeUnidade && a.medico.nomeUnidade !== 'N/A'
+                    ? `${a.medico.nomeUnidade}${a.medico.enderecoUnidade ? ' — ' + a.medico.enderecoUnidade : ''}`
+                    : 'Rede Pública SUS';
+                documentos.push({
+                    chave: `ATESTADO-${a.id}`,
+                    categoria: 'ATESTADO',
+                    rotuloTipo: 'Atestado Médico',
+                    titulo: `Atestado Médico #${a.id}`,
+                    dataOrdenacao: a.dataEmissao || '',
+                    dataFormatada: a.dataEmissao ? new Date(a.dataEmissao + 'T00:00:00').toLocaleDateString('pt-BR') : 'Não informada',
+                    medicoTexto: `${medicoNome}${crm}${esp}`,
+                    unidadeTexto: unidade,
+                    conteudo: a.descricao || 'Sem descrição.'
+                });
+            });
+
+            exames.forEach(ex => {
+                const status = ex.status || (ex.resultado ? 'CONCLUIDO' : 'SOLICITADO');
+                const medicoNome = ex.medico?.nome ? `Dr(a). ${ex.medico.nome}` : 'Equipe UBS';
+                const crm = ex.crmMedico ? ` — ${ex.crmMedico}` : '';
+                const esp = ex.medico?.especialidade ? ` (${ex.medico.especialidade.replace(/_/g, ' ')})` : '';
+                const unidade = ex.nomeUnidadeAgendada
+                    ? `${ex.nomeUnidadeAgendada}${ex.enderecoUnidadeAgendada ? ' — ' + ex.enderecoUnidadeAgendada : ''}`
+                    : (ex.medico?.nomeUnidade && ex.medico.nomeUnidade !== 'N/A' ? ex.medico.nomeUnidade : 'Unidade a agendar');
+                const dataRef = ex.dataHoraAgendada
+                    ? new Date(ex.dataHoraAgendada).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+                    : (ex.dataRealizacao ? new Date(ex.dataRealizacao + 'T00:00:00').toLocaleDateString('pt-BR') : 'Não informada');
+                const detalhes = [
+                    `Exame solicitado: ${ex.tipo}`,
+                    `Status atual: ${rotuloStatusExame(status)}`,
+                    ex.dataHoraAgendada ? `Agendado para: ${dataRef}` : `Data de solicitação: ${dataRef}`,
+                    ex.resultado ? `Resultado: ${ex.resultado}` : 'Resultado: Pendente'
+                ].join('\n');
+
+                documentos.push({
+                    chave: `EXAME-${ex.id}`,
+                    categoria: 'EXAME',
+                    rotuloTipo: 'Solicitação de Exame',
+                    titulo: ex.tipo || `Exame #${ex.id}`,
+                    dataOrdenacao: ex.dataHoraAgendada ? String(ex.dataHoraAgendada).slice(0, 10) : (ex.dataRealizacao || ''),
+                    dataFormatada: dataRef,
+                    medicoTexto: `${medicoNome}${crm}${esp}`,
+                    unidadeTexto: unidade,
+                    conteudo: detalhes,
+                    exameId: ex.id,
+                    statusExame: status
+                });
+            });
+
+            documentos.sort((a, b) => String(b.dataOrdenacao).localeCompare(String(a.dataOrdenacao)));
+            const docsMap = new Map(documentos.map(d => [d.chave, d]));
+
+            const renderListaDocs = () => {
+                const filtro = document.getElementById('filtro-tipo-documento')?.value || '';
+                const filtrados = filtro ? documentos.filter(d => d.categoria === filtro) : documentos;
+                const container = document.getElementById('carteira-docs-conteudo');
+                if (!container) return;
+
+                if (!filtrados.length) {
+                    container.innerHTML = '<p style="color: var(--cor-texto-secundario);">Nenhum documento emitido encontrado para o filtro selecionado.</p>';
+                    return;
+                }
+
+                container.innerHTML = `
+                    <div class="carteira-docs-grid">
+                        ${filtrados.map(doc => `
+                            <article class="carteira-doc-card tipo-${escapeHtmlSafe(doc.categoria)}">
+                                <div class="carteira-doc-header">
+                                    <span class="badge doc-${escapeHtmlSafe(doc.categoria)}">${escapeHtmlSafe(doc.rotuloTipo)}</span>
+                                    <small style="color: var(--cor-texto-secundario);">${escapeHtmlSafe(doc.dataFormatada)}</small>
+                                </div>
+                                <div class="carteira-doc-body">
+                                    <h4 class="carteira-doc-title">${escapeHtmlSafe(doc.titulo)}</h4>
+                                    <p class="carteira-doc-meta">
+                                        <strong>Médico:</strong> ${escapeHtmlSafe(doc.medicoTexto)}<br>
+                                        <strong>Unidade:</strong> ${escapeHtmlSafe(doc.unidadeTexto)}
+                                    </p>
+                                    <div class="carteira-doc-content">${escapeHtmlSafe(doc.conteudo)}</div>
+                                </div>
+                                <div class="carteira-doc-footer no-print">
+                                    ${doc.categoria === 'EXAME' && doc.statusExame !== 'CONCLUIDO'
+                                        ? `<button type="button" class="btn btn-primary btn-sm btn-doc-agendar-exame" data-exame-id="${doc.exameId}">Agendar na UBS</button>`
+                                        : ''}
+                                    <button type="button" class="btn btn-secondary btn-sm btn-imprimir-doc" data-doc-chave="${escapeHtmlSafe(doc.chave)}">Imprimir</button>
+                                </div>
+                            </article>
+                        `).join('')}
+                    </div>
+                `;
+
+                container.querySelectorAll('.btn-imprimir-doc').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const doc = docsMap.get(btn.dataset.docChave);
+                        imprimirDocumentoIndividual(doc);
+                    });
+                });
+
+                container.querySelectorAll('.btn-doc-agendar-exame').forEach(btn => {
+                    btn.addEventListener('click', () => renderAgendarExame(Number(btn.dataset.exameId)));
+                });
+            };
+
+            document.getElementById('filtro-tipo-documento').addEventListener('change', renderListaDocs);
+            renderListaDocs();
+        } catch (err) {
+            console.error('Erro ao carregar Carteira de Documentos:', err);
+            const container = document.getElementById('carteira-docs-conteudo');
+            if (container) container.innerHTML = '<p>Erro ao carregar seus documentos. Tente novamente.</p>';
         }
     }
 

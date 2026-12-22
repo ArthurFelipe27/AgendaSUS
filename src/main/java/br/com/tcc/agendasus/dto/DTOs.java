@@ -272,10 +272,17 @@ public class DTOs {
 
     }
 
-    public record PrescricaoResponseDTO(Long id, String medicamentos, LocalDate dataEmissao, AgendamentoResponseDTO.InfoPacienteDTO paciente, AgendamentoResponseDTO.InfoMedicoDTO medico) {
+    public record PrescricaoResponseDTO(
+            Long id,
+            String medicamentos,
+            LocalDate dataEmissao,
+            String crmMedico,
+            AgendamentoResponseDTO.InfoPacienteDTO paciente,
+            AgendamentoResponseDTO.InfoMedicoDTO medico) {
 
         public PrescricaoResponseDTO(Prescricao p) {
             this(p.getId(), p.getMedicamentos(), p.getDataEmissao(),
+                    p.getMedico() != null && p.getMedico().getUsuario() != null ? p.getMedico().getUsuario().getCrm() : null,
                     new AgendamentoResponseDTO.InfoPacienteDTO(p.getPaciente().getIdUsuario(), p.getPaciente().getUsuario().getNome()),
                     new AgendamentoResponseDTO.InfoMedicoDTO(
                             p.getMedico().getIdUsuario(),
@@ -287,10 +294,17 @@ public class DTOs {
         }
     }
 
-    public record AtestadoResponseDTO(Long id, String descricao, LocalDate dataEmissao, AgendamentoResponseDTO.InfoPacienteDTO paciente, AgendamentoResponseDTO.InfoMedicoDTO medico) {
+    public record AtestadoResponseDTO(
+            Long id,
+            String descricao,
+            LocalDate dataEmissao,
+            String crmMedico,
+            AgendamentoResponseDTO.InfoPacienteDTO paciente,
+            AgendamentoResponseDTO.InfoMedicoDTO medico) {
 
         public AtestadoResponseDTO(Atestado a) {
             this(a.getId(), a.getDescricao(), a.getDataEmissao(),
+                    a.getMedico() != null && a.getMedico().getUsuario() != null ? a.getMedico().getUsuario().getCrm() : null,
                     new AgendamentoResponseDTO.InfoPacienteDTO(a.getPaciente().getIdUsuario(), a.getPaciente().getUsuario().getNome()),
                     new AgendamentoResponseDTO.InfoMedicoDTO(
                             a.getMedico().getIdUsuario(),
