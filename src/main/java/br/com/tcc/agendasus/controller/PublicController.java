@@ -15,6 +15,7 @@ import br.com.tcc.agendasus.dto.DTOs.ConteudoPublicoDTO;
 import br.com.tcc.agendasus.dto.DTOs.ForgotPasswordRequestDTO;
 import br.com.tcc.agendasus.dto.DTOs.ResetPasswordRequestDTO;
 import br.com.tcc.agendasus.model.entity.Conteudo;
+import br.com.tcc.agendasus.model.enums.StatusConteudo;
 import br.com.tcc.agendasus.repository.ConteudoRepository;
 import br.com.tcc.agendasus.service.UsuarioService;
 import jakarta.validation.Valid;
@@ -38,19 +39,15 @@ public class PublicController {
      */
     @GetMapping("/conteudos")
     public ResponseEntity<List<ConteudoPublicoDTO>> listarConteudosPublicos() {
-        
-        // Busca todos os conteúdos do banco de dados
-        List<Conteudo> conteudos = conteudoRepository.findAll(); 
-        
+        List<Conteudo> conteudos = conteudoRepository.findAllByStatusOrderByPublicadoEmDesc(StatusConteudo.PUBLICADO);
+
         List<ConteudoPublicoDTO> conteudosDto = conteudos.stream()
-                // Filtramos em memória para garantir que apenas os PUBLICADOS sejam exibidos no front
-                .filter(c -> c.getStatus() != null && "PUBLICADO".equalsIgnoreCase(c.getStatus().name()))
                 .map(c -> new ConteudoPublicoDTO(
                         c.getId(),
                         c.getTitulo(),
-                        c.getCorpo(), // Mapeia o atributo 'corpo'
+                        c.getCorpo(),
                         c.getTipo() != null ? c.getTipo().name() : "OUTRO",
-                        c.getPublicadoEm(), // Mapeia a data
+                        c.getPublicadoEm(),
                         c.getAutor() != null ? c.getAutor().getNome() : "AgendaSUS"
                 ))
                 .collect(Collectors.toList());

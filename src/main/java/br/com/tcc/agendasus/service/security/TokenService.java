@@ -1,8 +1,7 @@
 package br.com.tcc.agendasus.service.security;
 
+import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -17,18 +16,29 @@ import br.com.tcc.agendasus.model.entity.Usuario;
 @Service
 public class TokenService {
 
-    @Value("${api.security.token.secret}")
-    private String secret;
+    private static final String ISSUER = "API AgendaSUS";
+
+    private final String secret;
+    private final Duration expirationDuration;
+
+    public TokenService(
+            @Value("${api.security.token.secret}") String secret,
+            @Value("${api.security.token.expiration-hours:2}") long expirationHours) {
+        this.secret = secret;
+        this.expirationDuration = Duration.ofHours(expirationHours);
+    }
 
     public String gerarToken(Usuario usuario) {
         try {
             Algorithm algoritmo = Algorithm.HMAC256(secret);
+            Instant agora = Instant.now();
             return JWT.create()
-                .withIssuer("API AgendaSUS") 
-                .withSubject(usuario.getEmail()) 
-                .withExpiresAt(dataExpiracao())
-                .sign(algoritmo); 
-        } catch (JWTCreationException exception){
+                .withIssuer(ISSUER)
+                .withSubject(usuario.getEmail())
+                .withIssuedAt(agora)
+                .withExpiresAt(dataExpiracao(agora))
+                .sign(algoritmo);
+        } catch (JWTCreationException exception) {
             throw new RuntimeException("Erro ao gerar token JWT", exception);
         }
     }
@@ -37,17 +47,16 @@ public class TokenService {
         try {
             Algorithm algoritmo = Algorithm.HMAC256(secret);
             return JWT.require(algoritmo)
-                .withIssuer("API AgendaSUS")
+                .withIssuer(ISSUER)
                 .build()
                 .verify(tokenJWT)
                 .getSubject();
         } catch (JWTVerificationException exception) {
-            // Não jogue uma exceção genérica, retorne nulo ou uma exceção específica de token
-            return null; // O filtro tratará o nulo como "requisição anônima"
+            return null;
         }
     }
 
-    private Instant dataExpiracao() {
-        return LocalDateTime.now().plusHours(2).toInstant(ZoneOffset.of("-03:00"));
+    private Instant dataExpiracao(Instant referencia) {
+        return referencia.plus(expirationDuration);
     }
 }

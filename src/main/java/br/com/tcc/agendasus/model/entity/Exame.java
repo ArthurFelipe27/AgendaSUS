@@ -15,7 +15,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -23,7 +25,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "exame")
+@Table(name = "exame", uniqueConstraints = {
+    @UniqueConstraint(name = "uq_exame_unidade_slot_ativo", columnNames = {"id_unidade_agendada", "data_hora_agendada", "slot_ativo"})
+})
 @Getter
 @Setter
 @NoArgsConstructor
@@ -67,6 +71,9 @@ public class Exame {
     @Column(name = "data_hora_agendada")
     private LocalDateTime dataHoraAgendada;
 
+    @Column(name = "slot_ativo")
+    private Boolean slotAtivo;
+
     @Column(name = "criado_em", nullable = false, updatable = false)
     private LocalDateTime criadoEm;
 
@@ -76,5 +83,19 @@ public class Exame {
         if (status == null) {
             status = StatusExame.SOLICITADO;
         }
+        sincronizarSlotAtivo();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        sincronizarSlotAtivo();
+    }
+
+    public void sincronizarSlotAtivo() {
+        this.slotAtivo = (this.status == StatusExame.AGENDADO
+                && this.unidadeAgendada != null
+                && this.dataHoraAgendada != null)
+                ? Boolean.TRUE
+                : null;
     }
 }

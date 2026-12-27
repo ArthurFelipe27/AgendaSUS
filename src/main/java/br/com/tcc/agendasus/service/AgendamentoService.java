@@ -119,6 +119,7 @@ public class AgendamentoService {
         novoAgendamento.setFichaMedica(novaFicha);
         novoAgendamento.setDataHora(dados.dataHora());
         novoAgendamento.setStatus(StatusAgendamento.PENDENTE);
+        novoAgendamento.sincronizarSlotAtivo();
 
         Agendamento agendamentoSalvo = agendamentoRepository.save(novoAgendamento);
 
@@ -158,7 +159,8 @@ public class AgendamentoService {
             throw new IllegalArgumentException("O médico não atende neste dia e horário.");
         }
 
-        boolean horarioJaAgendado = agendamentoRepository.existsByMedicoIdUsuarioAndDataHora(medico.getIdUsuario(), dataHora);
+        boolean horarioJaAgendado = agendamentoRepository.existsByMedicoIdUsuarioAndDataHoraAndStatusNot(
+                medico.getIdUsuario(), dataHora, StatusAgendamento.CANCELADO);
         if (horarioJaAgendado) {
             throw new IllegalArgumentException("Horário indisponível. Já foi agendado por outro paciente.");
         }
@@ -203,6 +205,7 @@ public class AgendamentoService {
             throw new AccessDeniedException("Você não tem permissão para alterar um agendamento que não é seu.");
         }
         agendamento.setStatus(dados.novoStatus());
+        agendamento.sincronizarSlotAtivo();
         return new AgendamentoResponseDTO(agendamentoRepository.save(agendamento));
     }
 
@@ -235,6 +238,7 @@ public class AgendamentoService {
         }
 
         agendamento.setStatus(StatusAgendamento.CANCELADO);
+        agendamento.sincronizarSlotAtivo();
         agendamento.setMotivoCancelamento(motivoLimpo);
         agendamento.setJustificativaCancelamento(justificativaLimpa);
         Agendamento salvo = agendamentoRepository.save(agendamento);

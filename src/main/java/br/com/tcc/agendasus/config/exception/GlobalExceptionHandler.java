@@ -1,8 +1,10 @@
 package br.com.tcc.agendasus.config.exception;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -39,6 +41,28 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+        Throwable root = ex.getMostSpecificCause();
+        String rawMsg = (root != null && root.getMessage() != null)
+                ? root.getMessage().toLowerCase(Locale.ROOT)
+                : (ex.getMessage() != null ? ex.getMessage().toLowerCase(Locale.ROOT) : "");
+
+        String mensagem;
+        if (rawMsg.contains("uq_medico_slot")) {
+            mensagem = "Horário indisponível. Este horário já foi agendado por outro paciente.";
+        } else if (rawMsg.contains("uq_exame_unidade_slot")) {
+            mensagem = "Este horário de exame já foi reservado nesta unidade. Escolha outro horário.";
+        } else if (rawMsg.contains("cpf")) {
+            mensagem = "CPF já cadastrado no sistema.";
+        } else if (rawMsg.contains("email")) {
+            mensagem = "E-mail já cadastrado no sistema.";
+        } else {
+            mensagem = "Conflito de dados: o registro ou horário informado já está em uso.";
+        }
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse(mensagem));
     }
 
     @ExceptionHandler(AccessDeniedException.class)

@@ -18,6 +18,8 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
 
     boolean existsByMedicoIdUsuarioAndDataHora(Long idMedico, LocalDateTime dataHora);
 
+    boolean existsByMedicoIdUsuarioAndDataHoraAndStatusNot(Long idMedico, LocalDateTime dataHora, StatusAgendamento status);
+
     List<Agendamento> findAllByMedicoIdUsuario(Long medicoId);
 
     List<Agendamento> findByMedicoIdUsuarioAndStatusInAndDataHoraAfter(Long medicoId, Collection<StatusAgendamento> statuses, LocalDateTime dataHora);

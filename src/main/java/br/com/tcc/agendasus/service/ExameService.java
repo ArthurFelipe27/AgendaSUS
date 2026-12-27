@@ -81,6 +81,7 @@ public class ExameService {
         }
         exame.setResultado(dados.resultado());
         exame.setStatus(StatusExame.CONCLUIDO);
+        exame.sincronizarSlotAtivo();
         return new ExameResponseDTO(repository.save(exame));
     }
 
@@ -144,6 +145,7 @@ public class ExameService {
         exame.setDataHoraAgendada(dados.dataHoraAgendada());
         exame.setDataRealizacao(dados.dataHoraAgendada().toLocalDate());
         exame.setStatus(StatusExame.AGENDADO);
+        exame.sincronizarSlotAtivo();
 
         Exame salvo = repository.save(exame);
 
@@ -196,6 +198,7 @@ public class ExameService {
         novoExame.setDataHoraAgendada(dados.dataHoraAgendada());
         novoExame.setDataRealizacao(dados.dataHoraAgendada().toLocalDate());
         novoExame.setStatus(StatusExame.AGENDADO);
+        novoExame.sincronizarSlotAtivo();
 
         Exame salvo = repository.save(novoExame);
 

@@ -26,7 +26,7 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(of = "id", callSuper = false)
 @Entity
 @Table(name = "agendamento", uniqueConstraints = {
-    @UniqueConstraint(name = "uq_medico_slot", columnNames = {"id_medico", "data_hora"})
+    @UniqueConstraint(name = "uq_medico_slot_ativo", columnNames = {"id_medico", "data_hora", "slot_ativo"})
 })
 public class Agendamento {
 
@@ -53,6 +53,9 @@ public class Agendamento {
     @Column(nullable = false)
     private StatusAgendamento status;
 
+    @Column(name = "slot_ativo")
+    private Boolean slotAtivo = Boolean.TRUE;
+
     @Column(name = "motivo_cancelamento", length = 120)
     private String motivoCancelamento;
 
@@ -69,11 +72,17 @@ public class Agendamento {
     protected void onCreate() {
         criadoEm = LocalDateTime.now();
         atualizadoEm = LocalDateTime.now();
+        sincronizarSlotAtivo();
     }
 
     @PreUpdate
     protected void onUpdate() {
         atualizadoEm = LocalDateTime.now();
+        sincronizarSlotAtivo();
+    }
+
+    public void sincronizarSlotAtivo() {
+        this.slotAtivo = (this.status == StatusAgendamento.CANCELADO) ? null : Boolean.TRUE;
     }
 
 }
